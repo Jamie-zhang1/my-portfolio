@@ -9,7 +9,16 @@ await mkdir(dir,{recursive:true});
 const errors=[];
 const browser=await chromium.launch({headless:true});
 const projects=["heard-sheep","proddoc-ai","ai-decision-copilot"];
-const screenshot=async (page,name)=>page.screenshot({path:dir+"/"+name+".png"});
+async function screenshot(page,name) {
+  const png=await page.screenshot({path:dir+"/"+name+".png"});
+  if(process.env.GITHUB_ACTIONS && /^(1440-[0123]-|mobile-390$|mobile-zh-projects-heard-sheep|about-1440)/.test(name)) {
+    const {default:sharp}=await import("sharp");
+    const thumb=await sharp(png).resize({width:780,withoutEnlargement:true}).jpeg({quality:75}).toBuffer();
+    console.log("::group::Layout preview "+name);
+    console.log("Preview-"+name+"="+thumb.toString("base64"));
+    console.log("::endgroup::");
+  }
+}
 const frames=async (page,n=2)=>page.evaluate(async n=>{
   for(let i=0;i<n;i++) await new Promise(requestAnimationFrame);
 },n);
@@ -69,6 +78,7 @@ try {
     assert(await page.getByLabel("打开菜单").evaluate(e=>e===document.activeElement));
     await page.getByLabel("打开菜单").click();
     await page.locator('dialog a[href="#about"]').click();
+    await page.waitForSelector("#about h2:focus");
     await screenshot(page,"about-"+width);
     await close(page);
   });
@@ -96,7 +106,7 @@ try {
     assert.match(await page.locator(".result").innerText(),/给项目组/);
     await screenshot(page,"tasks");await page.getByText("返回核对",{exact:false}).click();
     await page.getByLabel("保留待办一").uncheck();
-    assert(await page.getByRole("alert").isVisible());
+    assert(await page.locator("#try").getByRole("alert").isVisible());
     await close(page);
   });
   await test("chapter regeneration and clipboard",async()=>{
@@ -104,7 +114,7 @@ try {
     await page.waitForLoadState("networkidle");
     await page.getByLabel("模块二").fill("");
     await page.getByText("生成预览",{exact:true}).click();
-    assert(await page.getByRole("alert").isVisible());
+    assert(await page.locator("#try").getByRole("alert").isVisible());
     await page.getByLabel("模块二").fill("工单流转");
     await page.getByText("生成预览",{exact:true}).click();
     await page.getByText("复制本章",{exact:true}).click();
@@ -150,4 +160,6 @@ try {
   await writeFile(dir+"/errors.json",JSON.stringify(errors,null,2));
 }
 assert.deepEqual(errors,[]);
+
+
 

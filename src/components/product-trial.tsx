@@ -98,7 +98,14 @@ export function ProductTrial({locale,slug}:Props) {
       announce(t("已选中本章，请手动复制。","Chapter selected. Copy the selection manually."));
     }
   }
-  const retry=()=>{set(fresh);invalid(-1);announce("");update(0);};
+  const retry=()=>{
+    set(fresh);invalid(-1);announce("");update(0);
+    if(!sheep && !doc) {
+      const url=new URL(location.href);
+      ["case","scenario","preset"].forEach(k=>url.searchParams.delete(k));
+      history.replaceState(history.state,"",url);
+    }
+  };
   return <section className="trial page-width" id="try">
     <header><h2>{t("动手试用","Try it")}</h2><span>{sheep?t("预置样例 · 无需录音","Sample · No recording needed"):doc?t("模板样例","Template example"):t("两个预设案例","Two preset cases")}</span></header>
     <div className="trial-grid">
@@ -107,8 +114,8 @@ export function ProductTrial({locale,slug}:Props) {
         {doc && <p>{t("把「任务协作」改为「工单流转」，再生成预览。","Change “Task sharing” to “Ticket routing” and regenerate.")}</p>}
         {sheep||doc ? <form onSubmit={e=>{e.preventDefault();submit();}}>
           {!confirmed && fields.map((v,i)=><div key={i} className="field">
-            {sheep && <input type="checkbox" aria-label={t("保留","Keep ")+labels[i]} checked={checks[i]}
-              onChange={()=>{set({...state,checks:checks.map((b,j)=>j===i?!b:b)});invalid(-1);announce("");}}/>}
+            {sheep && <label className="check"><input type="checkbox" aria-label={t("保留","Keep ")+labels[i]} checked={checks[i]}
+              onChange={()=>{set({...state,checks:checks.map((b,j)=>j===i?!b:b)});invalid(-1);announce("");}}/></label>}
             <label htmlFor={"field-"+i}>{labels[i]}</label>
             <input type="text" id={"field-"+i} value={v} aria-invalid={error===i} aria-describedby={error===i?"missing":undefined}
               onChange={e=>{set({...state,fields:fields.map((f,j)=>j===i?e.target.value:f)});invalid(-1);announce("");}}/>
@@ -159,3 +166,5 @@ export function ProductTrial({locale,slug}:Props) {
     </div>
   </section>;
 }
+
+

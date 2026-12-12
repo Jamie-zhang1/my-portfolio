@@ -125,9 +125,10 @@ html[data-menu] {overflow:hidden}
 }
 @media(scripting:none){.menu-button{display:none!important}[data-page=home]>.language{display:flex}}
 
-[data-mode=touch] .intro {visibility:visible!important}
+[data-browse=true] .skip-intro {visibility:hidden}
 [data-mode=touch] .intro h1,[data-mode=touch] .intro .portrait,[data-mode=touch] .intro canvas,[data-mode=touch] .intro .film {transition:none}
 [data-mode=desktop] .scene:first-child .scene-layer {z-index:1}
 [data-mode=desktop] .scene:focus-within a:focus-visible {outline-offset:12px}
+
 
 

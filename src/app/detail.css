@@ -49,12 +49,13 @@ summary {cursor:pointer;min-height:44px;padding-top:12px}
 .trial .primary {margin-top:18px}
 .field {display:grid;align-items:center;grid-template-columns:5em 1fr;gap:8px;margin-bottom:12px}
 .field:has(input[type=checkbox]) {grid-template-columns:44px 1fr}
-.field:has(input[type=checkbox]) label {position:absolute;clip-path:inset(100%);width:1px;height:1px}
+.field:has(input[type=checkbox]) label[for] {position:absolute;clip-path:inset(100%);width:1px;height:1px}
 input[type=text] {min-height:48px;width:100%;min-width:0;padding:8px 12px;border-radius:9px;border:1px solid #777781;background:white}
 input[type=text][aria-invalid=true] {border-color:#b02933}
 input:is([type=checkbox],[type=radio]) {accent-color:var(--ink);width:20px;height:20px;margin:0;cursor:pointer;flex:none}
 input[type=checkbox] {justify-self:center;outline-offset:8px}
-.field:has(input[type=checkbox])::before {content:none}
+.field:has(input[type=checkbox]) {position:relative}
+.field .check {width:44px;height:48px;display:grid;place-items:center;cursor:pointer}
 .field p {grid-column:2}
 [role=alert] {color:#b02933}
 .trial .under {margin-right:22px}
@@ -143,3 +144,5 @@ figcaption {grid-column:1/-1;margin-top:12px;font-size:14px}
   .resume dl div {min-height:0;padding:10px 0;grid-template-columns:27% 1fr}
   .resume dd,.resume section p {font-size:14px}
 }
+
+

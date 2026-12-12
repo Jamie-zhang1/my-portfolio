@@ -52,7 +52,7 @@ export function HomeMotion() {
       intro.style.setProperty("--photo",String(desk ? 1-between(p,.32,.48) : 1-.3*p));
       intro.style.setProperty("--retreat",String(desk ? 1-b*.12-c*.1 : 1-p*.08));
       intro.style.setProperty("--sink",h*(desk ? b*.076+c*.08 : p*.04)+"px");
-      intro.style.visibility = desk && p>=.86 ? "hidden" : "visible";
+      intro.style.opacity = desk && p>=.86 ? "0" : "1";
       if (p<.86 || !desk) lens?.render(desk ? p : p*.51,r,y,ty,ink);
       if (desk) {
         home.style.setProperty("--first",String(between(p,.60,.89)));
@@ -171,14 +171,15 @@ export function HomeMotion() {
       if(link.getAttribute("href")?.startsWith("#")) {
         e.preventDefault();
         if(location.hash!==link.hash) history.pushState(null,"",link.hash);
-        navigate(link.hash,link.classList.contains("skip-intro"));
+        if (link.closest("dialog")) requestAnimationFrame(()=>navigate(link.hash));
+        else navigate(link.hash,link.classList.contains("skip-intro"));
       } else if(link.closest(".scene")) {
         history.replaceState({...history.state,portfolioReturn:link.closest(".scene")!.id},"");
       }
     },{signal});
     home.addEventListener("focusin",e=>{
       const scene=(e.target as Element).closest<HTMLElement>(".scene");
-      if(scene && (scene.getBoundingClientRect().top < -2 || scene.getBoundingClientRect().top > 2)) go(scene,false,false);
+      if(scene && (e.target as Element).matches(":focus-visible") && (scene.getBoundingClientRect().top < -2 || scene.getBoundingClientRect().top > 2)) go(scene,false,false);
     },{signal});
     const refresh = () => {cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>size(true));};
     window.addEventListener("resize",refresh,{signal});
@@ -211,5 +212,6 @@ export function HomeMotion() {
   },[]);
   return null;
 }
+
 
 

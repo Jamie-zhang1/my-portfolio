@@ -14,7 +14,9 @@ export function Language({ locale, path = "" }: { locale: AppLocale; path?: stri
           if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           const link = event.currentTarget;
           const hash = document.querySelector("[data-page=home]")?.getAttribute("data-active");
-          link.href = "/" + next + path + location.search + (hash ? "#" + hash : location.hash);
+          const section = ["process","try","demo"].find(id => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) < innerHeight*.35);
+          const target = hash || (scrollY > 60 ? section : undefined);
+          link.href = "/" + next + path + location.search + (target ? "#" + target : location.hash);
           window.dispatchEvent(new Event("portfolio:language"));
         }}>{label}</a>;
     }).reduce((prev, item) => <>{prev}<i aria-hidden="true">/</i>{item}</>)}
@@ -32,6 +34,7 @@ export function Menu({ locale }: { locale: AppLocale }) {
     return () => { unlock(); node.removeEventListener("close", unlock); };
   }, []);
   function close() {
+    document.documentElement.removeAttribute("data-menu");
     dialog.current?.close();
     button.current?.focus({preventScroll: true});
   }
@@ -76,3 +79,5 @@ export function LegacyHash({locale}: {locale: AppLocale}) {
   }, [locale]);
   return null;
 }
+
+
