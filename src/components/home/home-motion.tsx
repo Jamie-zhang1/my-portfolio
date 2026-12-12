@@ -37,12 +37,12 @@ export function HomeMotion() {
       if (reduce.matches || p === previous) return;
       previous = p;
       const a = between(p,0,.15), b = between(p,.15,.38), c = between(p,.38,.58), d = between(p,.58,.78);
-      const compact = w < 768;
+      const compact = w < 768 || (h <= 500 && matchMedia("(pointer:coarse)").matches);
       const diameter = compact ? Math.min(w*.84,h*.46) : Math.min(w*.4,h*.57);
       const y = compact ? h*.485 : h*.52;
       const ty = h*((compact ? .195 : .17)+(desk ? a*.04+b*.12+c*.135+d*.24 : p*.12));
       const r = diameter/2 + (desk ? (a*.025+b*.13+c*.105)*h + d*d*Math.hypot(w,h)*.6 : p*diameter*.18);
-      const ink = desk ? 1-between(p,.56,.69) : 1-between(p,.34,.88);
+      const ink = desk ? 1-between(p,.535,.61) : 1-between(p,.34,.88);
       const copy = String(1-between(p,.015,desk ? .16 : .82));
       intro.style.setProperty("--copy",copy);
       intro.style.setProperty("--title-opacity",String(ink));
@@ -55,7 +55,7 @@ export function HomeMotion() {
       intro.style.opacity = desk && p>=.86 ? "0" : "1";
       if (p<.86 || !desk) lens?.render(desk ? p : p*.51,r,y,ty,ink);
       if (desk) {
-        home.style.setProperty("--first",String(between(p,.60,.89)));
+        home.style.setProperty("--first",String(between(p,.61,.89)));
         home.style.setProperty("--shift",Math.min(0,scrollY-start)+"px");
         home.style.setProperty("--arrow",String(between(p,.86,.96)));
         home.style.setProperty("--count",String(between(p,.74,.88)));
@@ -63,7 +63,6 @@ export function HomeMotion() {
       }
     }
     function size(restore = false) {
-      
       const active = home.dataset.active;
       const p = previous;
       stop();
@@ -212,6 +211,3 @@ export function HomeMotion() {
   },[]);
   return null;
 }
-
-
-

@@ -137,4 +137,3 @@ export function ProductDemo({locale,slug}:{locale:AppLocale;slug:Slug}) {
     </div>
   </section>;
 }
-

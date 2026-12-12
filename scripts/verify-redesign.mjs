@@ -1,6 +1,7 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 
 const baseURL = process.env.PORTFOLIO_BASE_URL || "http://127.0.0.1:3004";
@@ -9,16 +10,7 @@ await mkdir(dir,{recursive:true});
 const errors=[];
 const browser=await chromium.launch({headless:true});
 const projects=["heard-sheep","proddoc-ai","ai-decision-copilot"];
-async function screenshot(page,name) {
-  const png=await page.screenshot({path:dir+"/"+name+".png"});
-  if(process.env.GITHUB_ACTIONS && /^(1440-[0123]-|mobile-390$|mobile-zh-projects-heard-sheep|about-1440)/.test(name)) {
-    const {default:sharp}=await import("sharp");
-    const thumb=await sharp(png).resize({width:780,withoutEnlargement:true}).jpeg({quality:75}).toBuffer();
-    console.log("::group::Layout preview "+name);
-    console.log("Preview-"+name+"="+thumb.toString("base64"));
-    console.log("::endgroup::");
-  }
-}
+const screenshot = (page,name) => page.screenshot({path:dir+"/"+name+".png"});
 const frames=async (page,n=2)=>page.evaluate(async n=>{
   for(let i=0;i<n;i++) await new Promise(requestAnimationFrame);
 },n);
@@ -55,6 +47,10 @@ try {
     for(const [step,n] of [0,35,65,100,0].entries()) {
       await page.evaluate(n=>scrollTo(0,document.getElementById("work").offsetTop*n/100),n);
       await frames(page,4);
+      if (n===65) {
+        const opacity=await page.locator(".intro").evaluate(el=>el.style.getPropertyValue("--title-opacity"));
+        assert.equal(opacity,"0","portrait heading must clear before the work title appears");
+      }
       const offset=await page.evaluate(()=>scrollY);
       await screenshot(page,width+"-"+step+"-"+n+"-"+offset);
       assert.equal(await page.evaluate(()=>scrollY),offset);
@@ -88,6 +84,16 @@ try {
     if(width<768) {
       assert.equal(await page.locator(".intro-note").textContent(),"中国政法大学逻辑学个人作品集");
       assert(!await page.locator(".intro-left").isVisible());
+    }
+    if(width===390) {
+      const icon=page.locator(".menu-button i");
+      await icon.waitFor();
+      const color=await icon.evaluate(el=>getComputedStyle(el,"::before").borderTopColor);
+      assert.equal(color,"rgb(21, 21, 23)");
+      await icon.click();
+      await page.locator("dialog[open]").waitFor();
+      await page.keyboard.press("Escape");
+      await page.locator("dialog").waitFor({state:"hidden"});
     }
     await screenshot(page,"mobile-"+width);
     for(const path of ["/en","/zh#about",...projects.flatMap(s=>["/zh/projects/"+s,"/en/projects/"+s])]){
@@ -140,6 +146,20 @@ try {
     assert.equal(await page.locator(".controls input").inputValue(),"6");
     await close(page);
   });
+  if (process.env.GITHUB_ACTIONS) await test("offline HTML",async()=>{
+    const context=await browser.newContext({offline:true,reducedMotion:"reduce"});
+    const page=await context.newPage();
+    page.setDefaultTimeout(6000);
+    page.on("pageerror",err=>errors.push(err.message));
+    await page.goto(pathToFileURL(resolve("output/portfolio-preview.html")).href);
+    await page.locator("[data-mode]").waitFor();
+    await page.locator(".portrait img").evaluate(el=>el.decode());
+    await page.locator("#heard-sheep h2 a").click();
+    await page.locator("#try").waitFor({state:"attached"});
+    await page.locator(".language a").click();
+    await page.locator("html[lang=en] #try").waitFor({state:"attached"});
+    await close(page);
+  });
   await test("accessible fallback",async()=>{
     const page=await open("/en",{reducedMotion:"reduce"});
     assert.equal(await page.locator("[data-mode]").getAttribute("data-mode"),"static");
@@ -160,6 +180,3 @@ try {
   await writeFile(dir+"/errors.json",JSON.stringify(errors,null,2));
 }
 assert.deepEqual(errors,[]);
-
-
-

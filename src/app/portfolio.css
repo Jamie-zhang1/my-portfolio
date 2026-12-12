@@ -85,9 +85,9 @@ html[data-menu] {overflow:hidden}
 .menu-button,.menu {position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:10;box-shadow:0 5px 34px #1919230e,0 1px 5px #19192308}
 .menu-button {background:#ffffffed;backdrop-filter:blur(16px);width:160px;padding:6px 6px 6px 22px;border-radius:56px;display:flex;align-items:center;justify-content:space-between;font-size:15px;transition:opacity .22s,translate .22s}
 .menu-button i,.menu button {border-radius:50%;background:#151517;color:white;width:44px;height:44px;display:grid;place-items:center;font-style:normal;font-size:25px}
-.menu-button i:before {content:"";height:5px;width:14px;border-block:1px solid white}
+.menu-button i:before {content:"";height:6px;width:16px;border-block:1.5px solid currentColor}
 .menu-button:hover i,.menu button:hover {background:#36363b}
-[data-browse=false] .menu-button:not(:focus-visible), [data-menu] .menu-button {visibility:hidden;opacity:0;translate:0 10px}
+[data-page=home]:not([data-browse=true]) .menu-button:where(:not(:focus-visible)), [data-menu] .menu-button {visibility:hidden;opacity:0;translate:0 10px}
 .menu {width:min(336px,calc(100% - 32px));margin:0;top:auto;color:inherit;background:white;border:none;padding:0;border-radius:28px;max-height:70dvh;overscroll-behavior:contain;transform-origin:bottom}
 .menu[open] {animation:expand .28s var(--ease)}
 @keyframes expand {from{opacity:.25;scale:.88 .6}}
@@ -97,7 +97,7 @@ html[data-menu] {overflow:hidden}
 .menu nav .jump {font-size:16px;letter-spacing:0;gap:20px}
 .jump small {color:var(--secondary)}
 .menu footer {border-top:1px solid var(--line);padding-top:10px;margin-top:8px;display:flex;align-items:center;justify-content:space-between}
-@media(max-width:767px) {
+@media(max-width:767px), (max-height:500px) and (pointer:coarse) {
   .intro {--diameter:min(84vw,46svh);--center:48.5%;--title-y:19.5%}
   .intro h1 {font-size:min(14.75vw,12svh)}
   .intro-left,.intro-right,.skip-intro span,[data-page=home]>.language {display:none}
@@ -113,12 +113,12 @@ html[data-menu] {overflow:hidden}
   dl {margin-top:48px}
   dl div {grid-template-columns:auto;gap:6px}
   #contact {gap:6px 19px}
-  [data-page=home][data-browse=false] .menu-button {top:12px;right:12px;bottom:auto;transform:none;translate:none;left:auto;background:transparent;padding:0;box-shadow:none;visibility:visible;opacity:1;width:auto}
-  [data-browse=false] .menu-button span {display:none}
-  [data-browse=false] .menu-button i {background:transparent;color:#151517}
+  [data-page=home]:not([data-browse=true]) .menu-button {top:12px;right:12px;bottom:auto;transform:none;translate:none;left:auto;background:transparent;padding:0;box-shadow:none;visibility:visible;opacity:1;width:auto}
+  [data-page=home]:not([data-browse=true]) .menu-button span {display:none}
+  [data-page=home]:not([data-browse=true]) .menu-button i {background:transparent;color:#151517}
 }
 @media(max-height:500px) and (orientation:landscape) {
-  .intro {--center:50%}
+  .intro {--center:48.5%}
   .intro .intro-note {top:auto;bottom:14%}
   .intro h1 {font-size:11svh}
   .skip-intro {bottom:0}
@@ -129,6 +129,3 @@ html[data-menu] {overflow:hidden}
 [data-mode=touch] .intro h1,[data-mode=touch] .intro .portrait,[data-mode=touch] .intro canvas,[data-mode=touch] .intro .film {transition:none}
 [data-mode=desktop] .scene:first-child .scene-layer {z-index:1}
 [data-mode=desktop] .scene:focus-within a:focus-visible {outline-offset:12px}
-
-
-
