@@ -6,6 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "preview": "next start --hostname 127.0.0.1 --port 3004",
+    "review": "node scripts/local-preview.mjs",
     "lint": "eslint",
     "test:e2e": "node scripts/verify-redesign.mjs",
     "screenshots": "node scripts/capture-reference-v2.mjs && node scripts/capture-motion-videos.mjs"

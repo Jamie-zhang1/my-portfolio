@@ -1,51 +1,78 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
-import { LanguageSwitcher } from "@/components/interaction/language-switcher";
-import { MobileNav } from "@/components/interaction/mobile-nav";
-import { SectionLink } from "@/components/interaction/section-link";
-import { ThemeSwitcher } from "@/components/interaction/theme-switcher";
-import { siteConfig } from "@/data/site-config";
-import { Link } from "@/i18n/navigation";
+import { useEffect, useRef } from "react";
+import type { AppLocale } from "@/i18n/routing";
+import { works } from "@/data/portfolio";
 
-export function SiteHeader() {
-  const locale = useLocale();
-  const navigation = locale === "zh"
-    ? [
-        { label: "作品", count: "[03]", section: "work" },
-        { label: "能力", count: "[04]", section: "about" },
-        { label: "经历", count: "[03]", section: "experience" },
-        { label: "联系", section: "contact" },
-      ]
-    : [
-        { label: "Work", count: "[03]", section: "work" },
-        { label: "Capability", count: "[04]", section: "about" },
-        { label: "Experience", count: "[03]", section: "experience" },
-        { label: "Contact", section: "contact" },
-      ];
-
-  return (
-    <header className="site-header">
-      <div className="site-shell header-inner">
-        <Link href="/" className="header-availability" aria-label="Jamie Zhang portfolio home">
-          <i aria-hidden="true" />{locale === "zh" ? "可参与新的项目" : "Available for New Project"}
-        </Link>
-        <nav className="desktop-nav" aria-label="Main navigation">
-          {navigation.map((item) => <SectionLink key={`${item.section}-${item.label}`} section={item.section}><span>{item.label}</span>{item.count ? <small>{item.count}</small> : null}</SectionLink>)}
-        </nav>
-        <div className="header-tools">
-          <ThemeSwitcher compact />
-          <LanguageSwitcher compact />
-          <a className="header-talk" href={siteConfig.gmailComposeUrl} target="_blank" rel="noopener noreferrer">{locale === "zh" ? "聊聊项目" : "Let’s Talk"}<ArrowUpRight size={14} /></a>
-          <MobileNav />
-        </div>
-      </div>
-    </header>
-  );
+export function Language({ locale, path = "" }: { locale: AppLocale; path?: string }) {
+  const next = locale === "zh" ? "en" : "zh";
+  return <nav className="language" aria-label={locale === "zh" ? "语言" : "Language"}>
+    {(["zh", "en"] as const).map(code => {
+      const label = code === "en" ? "EN" : "中";
+      return code === locale ? <span aria-current="page" key={code}>{label}</span> :
+        <a key={code} href={"/" + next + path} hrefLang={next} onClick={event => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          const link = event.currentTarget;
+          const hash = document.querySelector("[data-page=home]")?.getAttribute("data-active");
+          link.href = "/" + next + path + location.search + (hash ? "#" + hash : location.hash);
+          window.dispatchEvent(new Event("portfolio:language"));
+        }}>{label}</a>;
+    }).reduce((prev, item) => <>{prev}<i aria-hidden="true">/</i>{item}</>)}
+  </nav>;
 }
 
-export function SiteFooter() {
-  const t = useTranslations("Footer");
-  return <footer className="site-footer site-footer-minimal"><div className="site-shell footer-bottom"><div><span>JZ</span><p>{t("role")}</p></div><p>© {new Date().getFullYear()} {t("built")}</p></div></footer>;
+export function Menu({ locale }: { locale: AppLocale }) {
+  const zh = locale === "zh";
+  const dialog = useRef<HTMLDialogElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const node = dialog.current!;
+    const unlock = () => document.documentElement.removeAttribute("data-menu");
+    node.addEventListener("close", unlock);
+    return () => { unlock(); node.removeEventListener("close", unlock); };
+  }, []);
+  function close() {
+    dialog.current?.close();
+    button.current?.focus({preventScroll: true});
+  }
+  return <>
+    <button className="menu-button" aria-label={zh ? "打开菜单" : "Open menu"} aria-haspopup="dialog" ref={button}
+      onClick={() => { document.documentElement.dataset.menu = "open"; dialog.current?.showModal(); }}>
+      <span>{zh ? "菜单" : "Menu"}</span><i aria-hidden="true" />
+    </button>
+    <dialog ref={dialog} className="menu" aria-label={zh ? "菜单" : "Menu"}
+      onClick={e => {if (e.target === dialog.current) close();}}
+      onCancel={e => { e.preventDefault(); close(); }}>
+      <div>
+        <nav onClick={e => { if ((e.target as Element).closest("a")) close(); }}>
+          <a href="#work">{zh ? "作品" : "Work"}</a>
+          {works.map((w, i) => <a className="jump" href={"#" + w.slug} key={w.slug}><small>0{i+1}</small>{w[locale]}</a>)}
+          <a href="#about">{zh ? "关于我" : "About me"}</a>
+          <a className="jump" href="#top">{zh ? "回到顶部 ↑" : "Back to top ↑"}</a>
+        </nav>
+        <footer><Language locale={locale}/><button aria-label={zh ? "关闭菜单" : "Close menu"} onClick={close}>×</button></footer>
+      </div>
+    </dialog>
+  </>;
+}
+
+export function LegacyHash({locale}: {locale: AppLocale}) {
+  useEffect(() => {
+    const steps: Record<string, number> = { capture: 2, analysis: 5, review: 6, tasks: 9, input: 2, draft: 6, choose: 2, result: 12 };
+    function resolve() {
+      const hash = location.hash.slice(1);
+      const work = works.find(w => hash.startsWith("showcase-" + w.slug));
+      if (!work) return;
+      const step = hash.slice(work.slug.length + 10);
+      const params = new URLSearchParams(location.search);
+      if (step === "delivery" || step === "priority") params.set("case", step);
+      else if (Object.hasOwn(steps, step)) params.set("t", String(steps[step]));
+      else params.set("moved", "1");
+      location.replace("/" + locale + "/projects/" + work.slug + "?" + params + (params.has("case") ? "#try" : "#demo"));
+    }
+    resolve();
+    window.addEventListener("hashchange", resolve);
+    return () => window.removeEventListener("hashchange", resolve);
+  }, [locale]);
+  return null;
 }

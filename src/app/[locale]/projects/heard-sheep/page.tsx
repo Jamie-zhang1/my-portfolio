@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CaseStudyPage } from "@/components/case-study-page";
-import { getLocalizedCaseStudy } from "@/data/case-studies-localized";
 import type { AppLocale } from "@/i18n/routing";
 import { localizedAlternates } from "@/lib/seo";
 
@@ -17,5 +16,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: A
 export default async function Page({ params }: { params: Promise<{ locale: AppLocale }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <CaseStudyPage study={getLocalizedCaseStudy(locale, slug)!} locale={locale} />;
+  return <CaseStudyPage slug={slug} locale={locale} />;
 }
+

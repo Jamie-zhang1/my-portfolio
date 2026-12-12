@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
-import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { ClientChromeShell } from "@/components/client-chrome-shell";
+
 import { routing, type AppLocale } from "@/i18n/routing";
 import { localizedAlternates } from "@/lib/seo";
 import { siteConfig } from "@/data/site-config";
@@ -41,20 +41,20 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const messages = await getMessages();
+
 
   return (
-    <html lang={locale === "zh" ? "zh-CN" : "en"} className="h-full antialiased">
+    <html lang={locale === "zh" ? "zh-CN" : "en"}>
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="apple-touch-icon" href="/images/sheep-mascot-main.png" />
         <link rel="manifest" href="/manifest.json" />
       </head>
-      <body className="min-h-full flex flex-col">
-        <ClientChromeShell locale={locale} messages={messages}>
-          {children}
-        </ClientChromeShell>
+      <body>
+        <main>{children}</main>
       </body>
     </html>
   );
 }
+
+

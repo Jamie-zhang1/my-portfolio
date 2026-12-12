@@ -1,0 +1,34 @@
+name: Portfolio preview checks
+on:
+  push:
+    branches: [redesign/pearl-portfolio-20261213]
+permissions:
+  contents: read
+jobs:
+  review:
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+      PORTFOLIO_BASE_URL: http://127.0.0.1:3004
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint && npx tsc --noEmit && npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npm run preview > /tmp/portfolio.log 2>&1 &
+          curl --retry 10 --retry-connrefused --retry-delay 1 -sf "$PORTFOLIO_BASE_URL/zh" -o /dev/null
+          npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-browser-review
+          path: output/pearl-qa
+          retention-days: 7
