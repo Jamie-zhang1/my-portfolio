@@ -16,10 +16,6 @@
       "ai-decision-copilot": {
         "title": "AI Decision Copilot — 项目案例",
         "description": "一个围绕决策辅助场景做的网页实验记录。"
-      },
-      "researchflow-agent": {
-        "title": "ResearchFlow Agent — 项目案例",
-        "description": "围绕论文、报告和行业研究场景的资料整理与证据追踪 Agent 项目案例。"
       }
     }
   },
@@ -195,9 +191,7 @@
       "description": "如果你想看看我的项目案例，或者交流 AI 工具、网页搭建和学习实践，可以通过下面的方式联系我。",
       "email": "zhangjiangmin0902@gmail.com",
       "github": "GitHub",
-      "resume": "简历 PDF",
-      "researchFlowIntro": "也可以查看我的研究型 Agent 项目：",
-      "researchFlowLink": "ResearchFlow"
+      "resume": "简历 PDF"
     },
     "recent": {
       "kicker": "02 / 持续更新",
@@ -224,23 +218,17 @@
           "note": "尝试把选项、依据和结果放到同一个页面里，让决策过程更容易被查看和比较。",
           "slug": "ai-decision-copilot",
           "createdAt": "2026-05-29"
-        },
-        {
-          "createdAt": "2026-07-03",
-          "date": "2026.07",
-          "title": "ResearchFlow Agent：论文/报告资料整理 Agent",
-          "note": "围绕论文、课题报告和行业研究场景，整理分散资料、证据卡、研究大纲和导出素材，把“资料堆积”变成可追踪的研究工作流。",
-          "slug": "researchflow-agent"
         }
       ]
     }
   },
   "Case": {
     "allWork": "返回我的作品",
-    "role": "整理内容",
+    "role": "我的贡献",
     "status": "状态",
-    "tryProduct": "打开页面",
-    "github": "GitHub",
+    "tryProduct": "打开听到了咩",
+    "tryDocument": "试用文档草稿演示",
+    "tryDecision": "试用预设案例",
     "overview": "项目案例",
     "problem": "背景",
     "solution": "尝试方式",
@@ -256,10 +244,12 @@
     "whatBuilt": "完成的部分",
     "reflection": "复盘",
     "demoGithub": "页面 / 代码",
-    "finalTitle": "查看页面，也查看代码记录。",
-    "openDemo": "打开页面",
+    "demoOnly": "体验",
+    "codeOnly": "源码",
+    "finalTitle": "体验项目与查看源码",
+    "finalDemoTitle": "体验预设案例",
+    "finalCodeTitle": "查看项目源码",
     "viewGithub": "查看 GitHub",
-    "productDesign": "项目整理 / 页面搭建 / 过程记录",
     "backShort": "返回"
   },
   "Footer": {
@@ -269,10 +259,10 @@
   "Try": {
     "index": {
       "kicker": "INTERACTIVE PAGES",
-      "title": "查看几个可访问页面",
-      "description": "这些页面使用稳定的本地数据展示基本操作，不会在浏览器中暴露模型密钥。",
-      "proddoc": "查看 ProdDoc AI",
-      "decision": "查看 AI Decision Copilot",
+      "title": "试用项目演示",
+      "description": "填写项目信息生成文档草稿，或选择一个预设问题查看决策分析。",
+      "proddoc": "试用文档草稿演示",
+      "decision": "试用预设案例",
       "back": "返回首页"
     },
     "common": {
@@ -284,8 +274,8 @@
       "reset": "重新开始"
     },
     "proddoc": {
-      "title": "ProdDoc AI · 文档生成页面",
-      "description": "填写项目信息，生成一份可以继续编辑的结构化文档预览。",
+      "title": "ProdDoc AI · 文档草稿演示",
+      "description": "填写项目信息，用内置模板生成可复制的结构化草稿。",
       "productName": "项目名称",
       "productType": "项目类型",
       "targetUsers": "使用对象",
@@ -309,11 +299,11 @@
       ]
     },
     "decision": {
-      "title": "AI Decision Copilot · 决策整理页面",
-      "description": "选择一个问题，查看方案比较、推荐结论和风险提示。",
+      "title": "AI Decision Copilot · 预设案例",
+      "description": "从两个预设问题中选一个，查看方案比较、推荐结论和风险提示。",
       "choose": "选择一个决策问题",
       "note": "结果来自稳定预设案例，用于展示页面结构。",
-      "analyze": "开始分析",
+      "analyze": "查看分析",
       "other": "选择其他问题",
       "brief": "决策简报",
       "analysis": "比较分析",

@@ -1,13 +1,9 @@
 import Image from "next/image";
 
-type ArtworkSlug = "researchflow-agent" | "proddoc-ai" | "ai-decision-copilot";
+type ArtworkSlug = "proddoc-ai" | "ai-decision-copilot";
 type ProjectSlug = ArtworkSlug | "heard-sheep";
 
 const artwork: Record<ArtworkSlug, { label: string; screens: { src: string; alt: string }[] }> = {
-  "researchflow-agent": {
-    label: "SOURCE / EVIDENCE / OUTLINE",
-    screens: [{ src: "/projects/researchflow-agent/workspace.png", alt: "ResearchFlow Agent live workspace" }],
-  },
   "proddoc-ai": {
     label: "INPUT / STRUCTURE / DOCUMENT",
     screens: [
@@ -62,7 +58,6 @@ export function ProjectArtwork({ slug }: { slug: ProjectSlug }) {
           </figure>
         ))}
       </div>
-      {slug === "researchflow-agent" ? <div className="researchflow-art-cards" aria-hidden="true"><span>01 SOURCE</span><span>02 EVIDENCE</span><span>03 OUTLINE</span></div> : null}
     </div>
   );
 }

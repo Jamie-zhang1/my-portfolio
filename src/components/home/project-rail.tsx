@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Children, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
 type ProjectRailProps = {
@@ -13,7 +13,7 @@ export function ProjectRail({ children, label }: ProjectRailProps) {
   const autoCenterLockRef = useRef(false);
   const unlockTimerRef = useRef<number | null>(null);
   const [active, setActive] = useState(0);
-  const total = 4;
+  const total = Children.count(children);
 
   const centerCard = (card: HTMLElement, index: number) => {
     const rail = railRef.current;

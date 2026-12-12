@@ -87,8 +87,8 @@ export function PortfolioHero({ locale, statement, description, workLabel }: Por
             const Icon = item.icon;
             const external = item.href.startsWith("http");
             return (
-              <a href={item.href} key={item.label} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
-                <Icon size={14} />
+              <a href={item.href} key={item.label} aria-label={item.label} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+                <Icon size={14} aria-hidden="true" />
                 <span>{item.label}</span>
               </a>
             );

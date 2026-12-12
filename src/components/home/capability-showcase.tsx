@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { ProjectArtwork } from "@/components/home/project-artwork";
 
-type ProjectSlug = "heard-sheep" | "researchflow-agent" | "proddoc-ai" | "ai-decision-copilot";
+type ProjectSlug = "heard-sheep" | "proddoc-ai" | "ai-decision-copilot";
 
 type CapabilityItem = {
   title: string;

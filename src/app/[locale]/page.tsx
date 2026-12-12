@@ -12,11 +12,11 @@ import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { localizedAlternates } from "@/lib/seo";
 
-type ProjectSlug = "heard-sheep" | "researchflow-agent" | "proddoc-ai" | "ai-decision-copilot";
+type ProjectSlug = "heard-sheep" | "proddoc-ai" | "ai-decision-copilot";
 
 type HomeCopy = {
   hero: { statement: string; description: string; workLabel: string };
-  work: { title: string; all: string; view: string; notes: Record<ProjectSlug, string> };
+  work: { title: string; demos: string; notes: Record<ProjectSlug, string>; access: Record<ProjectSlug, string> };
   capability: { title: string; items: { eyebrow: string; title: string; note: string }[] };
   experience: { title: string; intro: string; items: { label: string; title: string; meta: string }[] };
   contact: { status: string; title: string; body: string; action: string };
@@ -26,16 +26,19 @@ const copy: Record<AppLocale, HomeCopy> = {
   zh: {
     hero: {
       statement: "AI 产品实验室",
-      description: "设计清晰、可用，也能真正落地的 AI 产品与智能体工作流。",
+      description: "中国政法大学逻辑学硕士在读，关注 AI 产品运营与智能体工作流。",
       workLabel: "一起看看作品",
     },
     work: {
       title: "/ 精选作品",
-      all: "查看全部 [04]",
-      view: "查看项目",
+      demos: "试用站内演示",
+      access: {
+        "heard-sheep": "项目案例 · 独立工具",
+        "proddoc-ai": "项目案例 · 文档草稿演示",
+        "ai-decision-copilot": "项目案例 · 两个预设案例",
+      },
       notes: {
-        "heard-sheep": "把语音、图片和文字输入整理成可确认、可执行的任务。",
-        "researchflow-agent": "把来源、证据、提纲和输出材料放进同一研究工作流。",
+        "heard-sheep": "从录音、上传的音频或图片、粘贴的文字中整理待办，确认后加入清单。",
         "proddoc-ai": "将项目资料与结构化要求转化为可继续编辑的文档草稿。",
         "ai-decision-copilot": "在同一界面中澄清问题、比较选项、标准与风险。",
       },
@@ -68,16 +71,19 @@ const copy: Record<AppLocale, HomeCopy> = {
   en: {
     hero: {
       statement: "AI Product Lab",
-      description: "Designing clear, usable AI products and agent workflows that can actually ship.",
+      description: "CUPL logic master’s student · AI product operations and agents",
       workLabel: "Let’s explore the work",
     },
     work: {
       title: "/ SELECTED WORK",
-      all: "VIEW ALL [04]",
-      view: "View project",
+      demos: "Try the Demos",
+      access: {
+        "heard-sheep": "Case study · Standalone app",
+        "proddoc-ai": "Case study · Document draft demo",
+        "ai-decision-copilot": "Case study · Two preset cases",
+      },
       notes: {
-        "heard-sheep": "Turns voice, image, and text input into tasks people can review and confirm.",
-        "researchflow-agent": "Connects sources, evidence, outlines, and outputs in one research workflow.",
+        "heard-sheep": "Turns recordings, audio uploads, images, and pasted text into tasks to review and confirm.",
         "proddoc-ai": "Turns project material and structured requirements into editable document drafts.",
         "ai-decision-copilot": "Clarifies questions, options, criteria, and risks in one decision interface.",
       },
@@ -124,8 +130,8 @@ export default async function Home({ params }: { params: Promise<{ locale: AppLo
   const { locale } = await params;
   setRequestLocale(locale);
   const c = copy[locale];
-  const projectSlugs: ProjectSlug[] = ["heard-sheep", "researchflow-agent", "proddoc-ai", "ai-decision-copilot"];
-  const capabilitySlugs: ProjectSlug[] = ["heard-sheep", "researchflow-agent", "proddoc-ai", "ai-decision-copilot"];
+  const projectSlugs: ProjectSlug[] = ["heard-sheep", "proddoc-ai", "ai-decision-copilot"];
+  const capabilitySlugs: ProjectSlug[] = ["heard-sheep", "proddoc-ai", "ai-decision-copilot", "proddoc-ai"];
   const studies = projectSlugs
     .map((slug) => getLocalizedCaseStudy(locale, slug))
     .filter((study): study is NonNullable<typeof study> => Boolean(study));
@@ -139,7 +145,7 @@ export default async function Home({ params }: { params: Promise<{ locale: AppLo
           <p className="ref-watermark" aria-hidden="true">PORTFOLIO</p>
           <header className="ref-section-head">
             <h2>{c.work.title}</h2>
-            <a href="#project-list">{c.work.all}<ArrowUpRight size={15} /></a>
+            <Link href="/try">{c.work.demos}<ArrowUpRight size={15} /></Link>
           </header>
           <ProjectRail label={locale === "zh" ? "项目切换" : "Project navigation"}>
             {studies.map((study, index) => (
@@ -150,7 +156,7 @@ export default async function Home({ params }: { params: Promise<{ locale: AppLo
                   <ArrowUpRight size={20} />
                 </div>
                 <p>{c.work.notes[study.slug as ProjectSlug]}</p>
-                <span className="ref-project-link">{c.work.view}</span>
+                <span className="ref-project-link">{c.work.access[study.slug]}</span>
               </Link>
             ))}
           </ProjectRail>

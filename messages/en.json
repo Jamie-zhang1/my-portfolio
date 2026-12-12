@@ -16,10 +16,6 @@
       "ai-decision-copilot": {
         "title": "AI Decision Copilot — Case Study",
         "description": "A web experiment around decision support and comparison."
-      },
-      "researchflow-agent": {
-        "title": "ResearchFlow Agent — Case Study",
-        "description": "A research workflow agent for organizing documents, evidence cards, outlines, and exportable materials."
       }
     }
   },
@@ -195,9 +191,7 @@
       "description": "If you want to browse my portfolio cases or talk about AI tools, web pages, and learning practice, you can reach me below.",
       "email": "zhangjiangmin0902@gmail.com",
       "github": "GitHub",
-      "resume": "Resume PDF",
-      "researchFlowIntro": "You can also view my research-oriented Agent project:",
-      "researchFlowLink": "ResearchFlow"
+      "resume": "Resume PDF"
     },
     "recent": {
       "kicker": "02 / Ongoing Updates",
@@ -224,23 +218,17 @@
           "note": "I tried placing options, reasons, and results on one page so the decision process is easier to scan and compare.",
           "slug": "ai-decision-copilot",
           "createdAt": "2026-05-29"
-        },
-        {
-          "createdAt": "2026-07-03",
-          "date": "2026.07",
-          "title": "ResearchFlow Agent: Document Organization Agent for Papers and Reports",
-          "note": "A research workflow agent for organizing scattered documents, evidence cards, outlines, and exportable materials for papers, reports, and industry research.",
-          "slug": "researchflow-agent"
         }
       ]
     }
   },
   "Case": {
     "allWork": "Back to Work",
-    "role": "Recorded as",
+    "role": "My contribution",
     "status": "Status",
-    "tryProduct": "Open Page",
-    "github": "GitHub",
+    "tryProduct": "Open Heard Sheep",
+    "tryDocument": "Try the Draft Demo",
+    "tryDecision": "Explore Preset Cases",
     "overview": "Case Study",
     "problem": "Background",
     "solution": "What I tried",
@@ -256,10 +244,12 @@
     "whatBuilt": "Finished parts",
     "reflection": "Reflection",
     "demoGithub": "Page / Code",
-    "finalTitle": "Open the page or inspect the code record.",
-    "openDemo": "Open Page",
+    "demoOnly": "Demo",
+    "codeOnly": "Source Code",
+    "finalTitle": "Try the Project and View the Code",
+    "finalDemoTitle": "Explore Preset Cases",
+    "finalCodeTitle": "View the Project Source",
     "viewGithub": "View GitHub",
-    "productDesign": "Case studys / web page / process record",
     "backShort": "Back"
   },
   "Footer": {
@@ -269,10 +259,10 @@
   "Try": {
     "index": {
       "kicker": "INTERACTIVE PAGES",
-      "title": "Open a few live pages",
-      "description": "These pages use stable local data to show the basic interaction without exposing model credentials in the browser.",
-      "proddoc": "Open ProdDoc AI",
-      "decision": "Open AI Decision Copilot",
+      "title": "Try the Project Demos",
+      "description": "Generate a document draft from project details or explore a preset decision analysis.",
+      "proddoc": "Try the Draft Demo",
+      "decision": "Explore Preset Cases",
       "back": "Back Home"
     },
     "common": {
@@ -284,8 +274,8 @@
       "reset": "Start Over"
     },
     "proddoc": {
-      "title": "ProdDoc AI · Documentation Page",
-      "description": "Enter project context and generate an editable structured-document preview.",
+      "title": "ProdDoc AI · Draft Demo",
+      "description": "Enter project details and generate a structured draft you can copy from a built-in template.",
       "productName": "Project name",
       "productType": "Project type",
       "targetUsers": "Audience",
@@ -309,11 +299,11 @@
       ]
     },
     "decision": {
-      "title": "AI Decision Copilot · Decision Page",
-      "description": "Choose a question and review a comparison, recommendation, and risk note.",
+      "title": "AI Decision Copilot · Preset Cases",
+      "description": "Choose one of two preset questions to review the options, recommendation, and risks.",
       "choose": "Choose a Decision",
       "note": "Results use stable preset cases to demonstrate the page structure.",
-      "analyze": "Analyze",
+      "analyze": "View Analysis",
       "other": "Choose Another Question",
       "brief": "Decision Brief",
       "analysis": "Comparison",

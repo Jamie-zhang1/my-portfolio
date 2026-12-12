@@ -2187,7 +2187,7 @@ html[data-theme="dark"] .note-buddy-cheek { fill: #b98572; opacity: .5; }
     transform: none !important;
   }
 }
-/* Portfolio ResearchFlow entry */
+/* Portfolio contact section */
 .portfolio-home {
   background:
     radial-gradient(circle at 18% 8%, rgba(94, 147, 255, .10), transparent 30%),
@@ -2215,23 +2215,6 @@ html[data-theme="dark"] .launch-hero {
 .contact-section {
   align-items: center;
   padding: clamp(28px, 4vw, 44px);
-}
-
-.contact-researchflow-link {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  max-width: 620px;
-  margin: 18px 0 0;
-  color: var(--text-muted);
-  font-size: 14px;
-  line-height: 1.65;
-}
-
-.contact-researchflow-link .text-link {
-  padding-block: 0;
-  color: var(--accent-primary);
 }
 
 @media (max-width: 760px) {
@@ -2270,10 +2253,6 @@ html[data-theme="dark"] .launch-hero {
     background: var(--bg-base);
   }
 
-  .contact-researchflow-link {
-    align-items: flex-start;
-    flex-direction: column;
-  }
 }
 /* Project carousel */
 .works-section {
@@ -2803,7 +2782,7 @@ body { background: #fdfdfd; color: #0a0909; }
   .editorial-name-outline { -webkit-text-stroke-width: 1.4px; }
   .editorial-portrait { z-index: 2; bottom: 23%; width: 90vw; opacity: 1; }
   .editorial-profile { left: 0; right: 0; bottom: 2.5%; width: 100%; }
-  .editorial-profile .editorial-role-kicker, .editorial-profile > p:not(.editorial-role-kicker) { display: none; }
+  .editorial-profile .editorial-role-kicker { display: none; }
   .editorial-profile h2 { max-width: 240px; font-size: 23px; }
   .hero-collaborate { margin-top: 15px; }
   .editorial-socials { right: 0; bottom: 2.5%; grid-template-columns: repeat(2, 44px); gap: 8px; }
@@ -2819,7 +2798,6 @@ html, body, .editorial-home, .editorial-hero { background: #fafbfb; }
 .editorial-portrait img { mix-blend-mode: normal; }
 /* Project-specific artwork assembled from authentic product screens */
 .project-artwork { position: relative; width: 100%; height: 100%; min-height: 320px; overflow: hidden; background: #e5ddd8; isolation: isolate; }
-.project-artwork-researchflow-agent { background: #dbe1dc; }
 .project-artwork-proddoc-ai { background: #e5d9d3; }
 .project-artwork-ai-decision-copilot { background: #ead8ce; }
 .project-artwork-label { position: absolute; z-index: 1; inset: 22px auto auto 24px; margin: 0; color: rgba(10,9,9,.48); font: 650 10px/1 var(--font-mono); letter-spacing: .08em; }
@@ -2830,14 +2808,10 @@ html, body, .editorial-home, .editorial-hero { background: #fafbfb; }
 .project-artwork-screen > span { height: 26px; display: flex; align-items: center; border-bottom: 1px solid rgba(10,9,9,.13); padding-inline: 10px; color: #707070; font: 600 9px var(--font-mono); }
 .project-artwork-screen > div { position: relative; width: 100%; height: calc(100% - 26px); overflow: hidden; }
 .project-artwork-screen img { object-fit: cover; object-position: top center; }
-.project-artwork-researchflow-agent .project-artwork-screen { inset: 18px 46px 8px 22px; transform: rotate(-1.5deg); }
-.researchflow-art-cards { position: absolute; z-index: 3; right: 12px; bottom: 20px; display: grid; gap: 7px; }
-.researchflow-art-cards span { border: 1px solid rgba(10,9,9,.16); background: rgba(250,251,251,.9); padding: 8px 10px; color: #4d5650; font: 650 9px var(--font-mono); box-shadow: 0 8px 20px rgba(36,48,40,.08); }
 .project-artwork-proddoc-ai .project-artwork-screen-1, .project-artwork-ai-decision-copilot .project-artwork-screen-1 { left: 0; top: 28px; width: 59%; height: 78%; transform: rotate(-3deg); }
 .project-artwork-proddoc-ai .project-artwork-screen-2, .project-artwork-ai-decision-copilot .project-artwork-screen-2 { right: 0; top: 0; z-index: 2; width: 68%; height: 92%; transform: rotate(2deg); }
 .editorial-work-row:hover .project-artwork-screen-1 { transform: translate(-6px,-6px) rotate(-4deg); box-shadow: 0 28px 66px rgba(25,17,14,.22); }
 .editorial-work-row:hover .project-artwork-screen-2 { transform: translate(8px,-8px) rotate(3deg); box-shadow: 0 28px 66px rgba(25,17,14,.22); }
-.editorial-work-row:hover .project-artwork-researchflow-agent .project-artwork-screen { transform: translateY(-8px) rotate(-2deg); }
 
 @keyframes portrait-reveal { from { opacity: 0; clip-path: inset(100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0); } }
 @keyframes header-reveal { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: translateY(0); } }
@@ -3063,7 +3037,7 @@ html, body, .editorial-home, .editorial-hero { background: #fafbfb; }
   .editorial-portrait { bottom: 20%; width: 110%; max-width: 520px; }
   .editorial-profile { right: 16px; bottom: 3%; left: 16px; width: auto; }
   .editorial-profile h2 { max-width: 230px; font-size: 22px; }
-  .editorial-profile > p { display: none; }
+  .editorial-profile > p:not(.editorial-role-kicker) { margin-top: 6px; font-size: 12px; line-height: 1.4; }
   .hero-collaborate { margin-top: 14px; }
   .editorial-socials { right: 16px; bottom: 3%; grid-template-columns: repeat(2, 42px); gap: 8px; }
   .editorial-socials a { min-width: 42px; width: 42px; height: 42px; display: grid; grid-template-columns: 1fr; place-items: center; padding: 0; }

@@ -13,13 +13,13 @@ export function SiteHeader() {
   const locale = useLocale();
   const navigation = locale === "zh"
     ? [
-        { label: "作品", count: "[04]", section: "work" },
+        { label: "作品", count: "[03]", section: "work" },
         { label: "能力", count: "[04]", section: "about" },
         { label: "经历", count: "[03]", section: "experience" },
         { label: "联系", section: "contact" },
       ]
     : [
-        { label: "Work", count: "[04]", section: "work" },
+        { label: "Work", count: "[03]", section: "work" },
         { label: "Capability", count: "[04]", section: "about" },
         { label: "Experience", count: "[03]", section: "experience" },
         { label: "Contact", section: "contact" },

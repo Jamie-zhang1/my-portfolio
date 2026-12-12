@@ -22,6 +22,11 @@ export function CaseStudyPage({ study, locale }: { study: LocalizedCaseStudy; lo
   const heroImage = project.homepageImages[0]?.src ?? (study.slug === "ai-decision-copilot" ? "/screenshots/portfolio/copilot-desktop.png" : project.icon.src);
   const demoHref = study.slug === "heard-sheep" ? siteConfig.heardSheepLiveUrl : project.tryPath;
   const demoIsExternal = study.slug === "heard-sheep" || Boolean(demoHref?.startsWith("http"));
+  const demoLabel = {
+    "heard-sheep": t("tryProduct"),
+    "proddoc-ai": t("tryDocument"),
+    "ai-decision-copilot": t("tryDecision"),
+  }[study.slug];
   const gallery = project.screenshots?.length ? project.screenshots.slice(0, study.slug === "heard-sheep" ? 6 : 4) : decisionScreens;
 
   return (
@@ -34,14 +39,16 @@ export function CaseStudyPage({ study, locale }: { study: LocalizedCaseStudy; lo
             <h1>{study.title}</h1>
             <p className="case-outcome">{study.outcome}</p>
             <dl className="case-header-meta">
-              <div><dt>{t("role")}</dt><dd>{t("productDesign")}</dd></div>
+              <div><dt>{t("role")}</dt><dd>{study.contribution}</dd></div>
               <div><dt>{t("status")}</dt><dd>{study.experienceTag}</dd></div>
             </dl>
             <div className="case-actions">
               {demoHref ? (
-                <MotionButton href={demoHref} target={demoIsExternal ? "_blank" : undefined} rel={demoIsExternal ? "noopener noreferrer" : undefined} className="button button-primary"><Play size={15} />{t("tryProduct")}</MotionButton>
+                <MotionButton href={demoHref} target={demoIsExternal ? "_blank" : undefined} rel={demoIsExternal ? "noopener noreferrer" : undefined} className="button button-primary"><Play size={15} />{demoLabel}</MotionButton>
               ) : null}
-              <MotionButton href={project.github} target="_blank" rel="noopener noreferrer" className="button button-secondary"><Code2 size={16} />{t("github")}</MotionButton>
+              {project.github ? (
+                <MotionButton href={project.github} target="_blank" rel="noopener noreferrer" className={demoHref ? "button button-secondary" : "button button-primary"}><Code2 size={16} />{t("viewGithub")}</MotionButton>
+              ) : null}
             </div>
           </div>
           <div className="prototype-window case-hero-window">
@@ -136,10 +143,10 @@ export function CaseStudyPage({ study, locale }: { study: LocalizedCaseStudy; lo
       </section>
 
       <section className="case-section site-shell case-final">
-        <div><p className="section-kicker">11 / {t("demoGithub")}</p><h2>{t("finalTitle")}</h2></div>
+        <div><p className="section-kicker">11 / {t(demoHref && project.github ? "demoGithub" : demoHref ? "demoOnly" : "codeOnly")}</p><h2>{t(demoHref && project.github ? "finalTitle" : demoHref ? "finalDemoTitle" : "finalCodeTitle")}</h2></div>
         <div className="case-final-actions">
-          {demoHref ? <MotionButton href={demoHref} target={demoIsExternal ? "_blank" : undefined} rel={demoIsExternal ? "noopener noreferrer" : undefined} className="button button-primary">{t("openDemo")}<ArrowUpRight size={15} /></MotionButton> : null}
-          <MotionButton href={project.github} target="_blank" rel="noopener noreferrer" className="button button-secondary">{t("viewGithub")}<Code2 size={15} /></MotionButton>
+          {demoHref ? <MotionButton href={demoHref} target={demoIsExternal ? "_blank" : undefined} rel={demoIsExternal ? "noopener noreferrer" : undefined} className="button button-primary">{demoLabel}<ArrowUpRight size={15} /></MotionButton> : null}
+          {project.github ? <MotionButton href={project.github} target="_blank" rel="noopener noreferrer" className={demoHref ? "button button-secondary" : "button button-primary"}>{t("viewGithub")}<Code2 size={15} /></MotionButton> : null}
         </div>
       </section>
     </article>
