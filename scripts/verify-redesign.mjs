@@ -187,11 +187,17 @@ try {
     for (const locale of ["zh","en"]) {
       if (locale==="en") await page.locator("[data-page=home] > .language button").click();
       for (const [index,slug] of projects.entries()) {
-        const link=page.locator("#"+slug+" .work-link");
+        console.log("Offline navigation",locale,slug);
+        const link=page.locator(`#${slug} .work-link[data-route="/${locale}/projects/${slug}"]`);
+        await link.waitFor();
+        // Offline navigation releases its transition lock on the next animation frame.
+        await frames(page);
+        await link.scrollIntoViewIfNeeded();
         const name=await link.locator(".work-name").innerText();
         if (locale==="zh") await link.locator([".work-name span",".work-open","svg"][index]).click();
         else await link.press("Enter");
         await page.locator(".product h1:focus").waitFor();
+        await frames(page);
         assert.equal((await page.locator("h1").innerText()).trim(),name.trim());
         const launch=page.locator(".product-title .product-entry");
         const url=await launch.getAttribute("href");
@@ -212,6 +218,7 @@ try {
           assert.equal(await page.locator("#field-3").inputValue(),"工单流转");
           await page.locator(".language button").click();
           await page.locator("html[lang=zh-CN] #try").waitFor();
+          await frames(page);
         }
         await page.locator(`.product header button[data-route="/${locale}#${slug}"]`).click();
         await page.locator("#"+slug+" .work-link:focus").waitFor();
