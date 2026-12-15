@@ -41,34 +41,24 @@
 .skip-intro {display:flex;align-items:center;gap:.65em;left:50%; bottom:calc(5svh - 16px);transform:translateX(-50%);min-height:48px;font-size:14px}
 .skip-intro:hover {color:#151517}
 .skip-intro:focus-visible {opacity:1}
-.columns {display:grid; grid-template-columns:20% 1fr;gap:2%}
-.scene {height:100svh;position:relative}
-.scene-layer {position:relative; height:100%; display:flex;align-items:center; padding-bottom:8svh;pointer-events:none}
-.scene-layer .columns {align-items:center}
+.columns {display:grid; grid-template-columns:17.5% minmax(0,1fr);gap:2%}
+.scene {height:100svh;position:relative;--name-size:min(10vw,160px);--copy-gap:24px;--text-height:80px}
+.scene-layer {position:relative; height:100%; display:flex;align-items:center; padding-bottom:calc(16svh - var(--text-height));pointer-events:none}
+.scene-layer .columns {align-items:start}
 .number,.eyebrow {font-size:14px;letter-spacing:.05em; color:var(--secondary);font-variant-numeric:tabular-nums}
 .number span {padding-inline:.42em}
-.scene h2 {font-size:min(10vw,160px);line-height:1.08;letter-spacing:-.06em;transform-origin:left center}
-.scene:nth-child(2) h2 {font-size:min(9.17vw,148px)}
-.scene:nth-child(3) h2 {font-size:min(8vw,130px)}
-:lang(en) .scene:first-child h2 {font-size:min(8.5vw,138px)}
-:lang(en) .scene:last-child h2 {font-size:min(6.4vw,103px)}
-.scene h2 a {pointer-events:auto;position:relative; display:inline-flex;align-items:center;gap:.36em;min-height:48px}
 .scene svg {width:.53em;height:.53em;fill:none;stroke:currentColor;stroke-width:4;transition:translate .16s}
-.scene a::after {content:"";position:absolute;bottom:-.13em;left:0;height:1px;width:100%;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .16s}
-@media(hover:hover){.scene a:hover svg {translate:4px -4px}.scene a:hover::after {transform:scaleX(1)}}
 [data-mode=desktop] .scene:first-child .scene-layer {translate:0 var(--shift);opacity:var(--first,0)}
 [data-mode=desktop] .scene:first-child .columns {transform:scale(calc(.91 + var(--first,0)*.09)); transform-origin:35% 50%}
 [data-mode=desktop] .scene:first-child svg {opacity:var(--arrow)}
 [data-mode=desktop] .scene:first-child .number {opacity:var(--count)}
-[data-mode=desktop][data-browse=false] .scene:first-child a {pointer-events:none}
 .trace i {position:absolute;left:18%;width:68%;height:1px;background:#9295a5;opacity:0;top:46%}
 .scene:nth-child(2) .trace i {height:9svh;background:linear-gradient(transparent,#fff);border-bottom:1px solid #d3d5df}
-[data-mode=touch] .scene {height:74svh}
-[data-mode=touch] .scene.seen:not(:focus-within) h2 {animation:settle .28s var(--ease)}
+[data-mode=touch] .scene.seen:not(:focus-within) .work-name {animation:settle .28s var(--ease)}
 [data-mode=touch] .scene.seen:not(:focus-within) svg {animation:arrive .14s .28s both}
 @keyframes settle {from{transform:scale(.96);opacity:.5}}
 @keyframes arrive {from{opacity:0;translate:-3px 3px}}
-#about {padding:16svh 0 calc(150px + env(safe-area-inset-bottom));background:var(--paper)}
+#about {min-height:85svh;display:grid;align-items:center;padding:14svh 0 calc(126px + env(safe-area-inset-bottom));background:var(--mist)}
 .eyebrow {display:flex;align-items:center;align-self:start;gap:12px; padding-top:12px}
 .eyebrow span {font-size:1.45em;line-height:1}
 #about h2,.intro-line {font-size:clamp(38px,4.05vw,64px);line-height:1.22;letter-spacing:-.045em;text-wrap:pretty}
@@ -77,24 +67,24 @@ dl {margin-top:64px;border-top:1px solid var(--line)}
 dl div {min-height:80px;border-bottom:1px solid var(--line);display:grid;align-items:center;grid-template-columns:min(26%,210px) auto;gap:14px;padding:18px 0}
 dt {font-size:14px;color:var(--secondary);font-variant-numeric:tabular-nums}
 dd {font-size:clamp(17px,1.4vw,22px)}
-#contact {margin-top:38px;display:flex;align-items:center;gap:8px 32px;flex-wrap:wrap}
-#contact span {color:var(--secondary);user-select:all;overflow-wrap:anywhere}
-#contact a,.under {display:inline-flex;align-items:center;min-height:44px}
-#contact a:hover,.under:hover,.menu a:hover {text-decoration:underline;text-underline-offset:5px}
+#contact {margin-top:38px;border-top:1px solid var(--line);padding-top:18px;display:flex;align-items:center;gap:8px 32px;flex-wrap:wrap}
+#contact span {color:var(--secondary);min-width:0;user-select:all;overflow-wrap:anywhere}
+#contact :is(a,[data-route]),.under {display:inline-flex;align-items:center;min-height:44px}
+#contact :is(a,[data-route]):hover,.under:hover,.menu :is(a,[data-route]):hover {text-decoration:underline;text-underline-offset:5px}
 html[data-menu] {overflow:hidden}
 .menu-button,.menu {position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:10;box-shadow:0 5px 34px #1919230e,0 1px 5px #19192308}
 .menu-button {background:#ffffffed;backdrop-filter:blur(16px);width:160px;padding:6px 6px 6px 22px;border-radius:56px;display:flex;align-items:center;justify-content:space-between;font-size:15px;transition:opacity .22s,translate .22s}
-.menu-button i,.menu button {border-radius:50%;background:#151517;color:white;width:44px;height:44px;display:grid;place-items:center;font-style:normal;font-size:25px}
+.menu-button i,.menu footer>button {border-radius:50%;background:#151517;color:white;width:44px;height:44px;display:grid;place-items:center;font-style:normal;font-size:25px}
 .menu-button i:before {content:"";height:6px;width:16px;border-block:1.5px solid currentColor}
-.menu-button:hover i,.menu button:hover {background:#36363b}
+.menu-button:hover i,.menu footer>button:hover {background:#36363b}
 [data-page=home]:not([data-browse=true]) .menu-button:where(:not(:focus-visible)), [data-menu] .menu-button {visibility:hidden;opacity:0;translate:0 10px}
 .menu {width:min(336px,calc(100% - 32px));margin:0;top:auto;color:inherit;background:white;border:none;padding:0;border-radius:28px;max-height:70dvh;overscroll-behavior:contain;transform-origin:bottom}
 .menu[open] {animation:expand .28s var(--ease)}
 @keyframes expand {from{opacity:.25;scale:.88 .6}}
 .menu::backdrop {background:#15151718}
 .menu > div {padding:18px 24px 12px}
-.menu nav a {display:flex;align-items:center;min-height:46px;font-size:23px;letter-spacing:-.03em}
-.menu nav .jump {font-size:16px;letter-spacing:0;gap:20px}
+.menu > div > nav :where(a,[data-route]) {display:flex;width:100%;text-align:left;align-items:center;min-height:46px;font-size:23px;letter-spacing:-.03em}
+.menu > div > nav :is(a,[data-route]).jump {font-size:16px;letter-spacing:0;gap:20px}
 .jump small {color:var(--secondary)}
 .menu footer {border-top:1px solid var(--line);padding-top:10px;margin-top:8px;display:flex;align-items:center;justify-content:space-between}
 @media(max-width:767px), (max-height:500px) and (pointer:coarse) {
@@ -104,15 +94,12 @@ html[data-menu] {overflow:hidden}
   .intro .intro-note {display:block;top:calc(48.5% + var(--diameter) * .5 + 5svh);width:calc(100% - 32px);text-align:center;left:16px;font-size:15px;word-break:keep-all}
   .skip-intro {font-size:22px;width:48px;justify-content:center}
   .columns {grid-template-columns:100%;gap:24px}
-  .scene {height:74svh}
-  .scene h2,.scene:nth-child(2) h2,.scene:nth-child(3) h2 {font-size:clamp(40px,14.35vw,80px)}
-  :lang(en) .scene:first-child h2 {font-size:12.8vw}
-  :lang(en) .scene:last-child h2 {font-size:9.4vw}
   .number,.eyebrow {font-size:13px}
   #about h2,.intro-line {font-size:clamp(27px,7.5vw,36px);line-height:1.3}
   dl {margin-top:48px}
   dl div {grid-template-columns:auto;gap:6px}
-  #contact {gap:6px 19px}
+  #contact {gap:2px 22px;margin-top:30px;padding-top:12px}
+  #contact span {flex-basis:100%;font-size:15px}
   [data-page=home]:not([data-browse=true]) .menu-button {top:12px;right:12px;bottom:auto;transform:none;translate:none;left:auto;background:transparent;padding:0;box-shadow:none;visibility:visible;opacity:1;width:auto}
   [data-page=home]:not([data-browse=true]) .menu-button span {display:none}
   [data-page=home]:not([data-browse=true]) .menu-button i {background:transparent;color:#151517}
@@ -128,4 +115,72 @@ html[data-menu] {overflow:hidden}
 [data-browse=true] .skip-intro {visibility:hidden}
 [data-mode=touch] .intro h1,[data-mode=touch] .intro .portrait,[data-mode=touch] .intro canvas,[data-mode=touch] .intro .film {transition:none}
 [data-mode=desktop] .scene:first-child .scene-layer {z-index:1}
-[data-mode=desktop] .scene:focus-within a:focus-visible {outline-offset:12px}
+[data-mode=desktop] .scene:focus-within .work-link:focus-visible {outline-offset:12px}
+
+/* Each project has one focusable link, including its title, copy and action. */
+.work-intro {min-width:0}
+.product-entry {display:inline-flex;align-items:center;gap:.7em;min-height:44px;white-space:nowrap}
+.product-entry span {line-height:1;transition:translate .18s}
+
+.product-entry:hover span {translate:2px -1px}
+.work-open {
+  display:inline-flex;align-items:center;gap:.7em;position:relative;margin-top:18px;min-height:44px;font-weight:400;
+  padding:9px 19px;border-radius:32px;border:1px solid #b6b6bd;
+  font-size:15px;transition:background .18s,color .18s,border-color .18s
+}
+.work-link:hover .work-open,.work-link:focus-visible .work-open {background:var(--ink);border-color:var(--ink);color:white}
+.scene .number {align-self:start;margin-top:calc(var(--name-size) * .54 - .75em)}
+.scene:nth-child(2) {--name-size:min(9.17vw,148px)}
+.scene:nth-child(3) {--name-size:min(8.06vw,130px)}
+html:lang(en) .scene:first-child {--name-size:min(8.45vw,134px)}
+html:lang(en) .scene:last-child {--name-size:min(6.25vw,100px)}
+.scene .columns h2 {font-size:1rem;letter-spacing:normal;min-width:0}
+.scene .work-link {
+  width:fit-content;max-width:100%;position:relative;display:block;
+  text-align:left;pointer-events:auto;line-height:1.5;
+}
+.scene .work-link .work-name {
+  display:flex;align-items:flex-start;gap:.24em;max-width:100%;
+  font-size:var(--name-size);line-height:1.08;letter-spacing:-.055em;
+  transform-origin:left center;font-weight:450;text-wrap:balance;
+}
+.work-link .work-name span {min-width:0;overflow-wrap:anywhere}
+.scene .work-link svg {width:.48em;height:.48em;flex:none;margin-top:.12em}
+.work-link .copy {display:grid;gap:4px;margin-top:var(--copy-gap);max-width:560px;font-weight:400;letter-spacing:normal}
+.work-link .teaser {font-size:1.125rem;line-height:1.56;color:#35353c}
+.work-link .guide {font-size:.9375rem;line-height:1.6;position:relative;color:#57575f}
+.work-link .guide::after {content:"";position:absolute;left:0;bottom:-5px;display:block;width:48px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .16s}
+@media(hover:hover) {
+  .work-link:hover svg {translate:4px -4px}
+  .work-link:hover .guide::after {transform:scaleX(1)}
+}
+.scene .work-link:focus-visible {outline-offset:9px}
+.trace {pointer-events:none}
+[data-mode=desktop] .scene:first-child :is(.copy,.work-open) {opacity:var(--details,1);translate:0 calc(6px * (1 - var(--details,1)))}
+[data-mode=desktop][data-browse=false] .scene:first-child .work-link,
+[data-mode=desktop] .scene[data-leaving] .work-link {pointer-events:none}
+[data-mode=touch] .scene.seen:not(:focus-within) .work-open {animation:copy-in .16s .32s both}
+[data-mode=touch] .scene.seen:not(:focus-within) .copy {animation:copy-in .14s .28s both}
+@keyframes copy-in {from{opacity:0;translate:0 6px}}
+[data-page=home]:not([data-mode=desktop]) .scene {height:auto;min-height:74svh;display:grid}
+[data-page=home]:not([data-mode=desktop]) .scene-layer {height:auto;min-height:inherit;padding-block:64px max(125px,10svh)}
+@media(max-width:1199px){
+  .scene {--copy-gap:20px;--text-height:74px}
+  .work-link .copy {max-width:32em}
+  .work-link .teaser {font-size:1.0625rem}
+}
+@media(max-width:767px), (max-height:500px) and (pointer:coarse){
+  .scene-layer .columns {grid-template-columns:minmax(0,1fr);gap:16px;width:calc(100% - clamp(32px,10.25vw,40px))}
+  .scene .number {margin:0}
+  .scene {--name-size:min(16.4vw,88px);--copy-gap:16px}
+  .scene:nth-child(2) {--name-size:min(13.84vw,78px)}
+  .scene:nth-child(3) {--name-size:min(12.3vw,68px)}
+  html:lang(en) .scene:first-child {--name-size:min(12.65vw,78px)}
+  html:lang(en) .scene:last-child {--name-size:min(9vw,64px)}
+  .work-link .teaser {font-size:1rem;line-height:1.5}
+  .work-link .guide {font-size:.875rem;line-height:1.57}
+}
+@media(prefers-reduced-motion:reduce){
+  .work-link:hover svg,.work-link .copy {translate:none!important}
+  .scene .work-link * {animation:none!important;transition:none!important}
+}

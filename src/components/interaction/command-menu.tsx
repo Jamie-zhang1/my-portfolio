@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, Code2, FileText, FolderKanban, Languages, Mail, Monitor, Moon, Search, Sun, Workflow, X } from "lucide-react";
+import { ArrowUpRight, Code2, FolderKanban, Languages, Mail, Monitor, Moon, Search, Sun, Workflow, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { useTheme, type ThemeMode } from "@/components/interaction/theme-provider";
@@ -40,7 +40,6 @@ export function CommandMenu() {
     { label: themeT("set.system"), detail: t("themeDetail"), icon: Monitor, theme: "system" },
     { label: t("email"), detail: siteConfig.email ?? "", href: siteConfig.gmailComposeUrl, icon: Mail, external: true },
     { label: t("github"), detail: "Jamie-zhang1", href: siteConfig.github, icon: Code2, external: true },
-    { label: t("resume"), detail: t("resumeDetail"), href: siteConfig.resume, icon: FileText, external: true },
     { label: nextLocale === "en" ? t("switchEnglish") : t("switchChinese"), detail: t("languageDetail"), href: pathname, icon: Languages, locale: nextLocale },
   ], [nextLocale, pathname, t, themeT]);
   const filtered = useMemo(() => commands.filter((item) => `${item.label} ${item.detail}`.toLowerCase().includes(query.toLowerCase())), [commands, query]);

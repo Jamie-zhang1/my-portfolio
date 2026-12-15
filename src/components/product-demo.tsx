@@ -1,4 +1,6 @@
 "use client";
+import { PortfolioLink, routeURL } from "@/components/portfolio-navigation";
+
 
 import { useEffect, useRef, useState } from "react";
 import { Captions, Maximize, Pause, Play, RotateCcw } from "lucide-react";
@@ -27,8 +29,9 @@ function script(zh:boolean,slug:Slug):[number,string,string,string][] {
   ];
   return [
     [0,t("比较结果","Comparison"),t("先试语音输入","Start with voice"),t("目标是让第一次记录任务更省事。","The goal is to make the first task easier to capture.")],
-    [2,t("已有选项","With options"),t("先做语音输入，还是图片识别？","Voice input or image recognition first?"),t("保留原有选项，确认要解决的问题。","Keep both options and check the goal.")],
-    [6,t("只有目标","With a goal"),t("怎样让第一次记录任务的人更省事？","How can we simplify the first task?"),t("列出方向，确认后再比较。","List possible approaches and confirm which to compare.")],
+    [2,t("已有选项","With options"),t("怎样让第一次记录任务的人更省事？","How can we simplify the first task?"),t("保留原有选项，确认要解决的问题。","Keep both options and check the goal.")],
+    [6,t("只有目标","With a goal"),t("怎样让第一次记录任务的人更省事？","How can we simplify the first task?"),t("先列出几种可能，再逐一分析。","The assistant suggests options and compares them in one response.")],
+    [8,t("建议方向","Suggested options"),t("从哪种材料开始记录？","What do you have on hand?"),t("当面交代可以录音，聊天内容可以从截图里提取。","Record a spoken request or extract tasks from a screenshot.")],
     [12,t("比较结果","Comparison"),t("先试语音输入","Start with voice"),t("先验证嘈杂环境下的转写质量。","Test transcription in noisy rooms first.")],
   ];
 }
@@ -49,28 +52,30 @@ export function ProductDemo({locale,slug}:{locale:AppLocale;slug:Slug}) {
   const [start,label,heading,caption]=frame;
   const result=start===0 || start===frames.at(-1)![0];
   useEffect(()=>{
-    const params=new URLSearchParams(location.search);
+    const params=new URLSearchParams(routeURL().search);
     const media=matchMedia("(min-width: 900px) and (pointer:fine) and (prefers-reduced-motion:no-preference)");
     const connection=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection;
-    let played=connection?.saveData || params.has("t") || Boolean(location.hash && location.hash!=="#demo");
+    let played=connection?.saveData || params.has("t") || Boolean(routeURL().hash && routeURL().hash!=="#demo");
     const init=requestAnimationFrame(()=>{
       notice(params.has("moved"));
       seek(Math.max(0,Math.min(duration,Number(params.get("t"))||0)));
     });
     const stop=()=>play(false);
-    const observer=new IntersectionObserver(([entry])=>{
-      if(entry.intersectionRatio<.48) stop();
+    const observer=typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry])=>{
+      if(entry.intersectionRatio<.5) stop();
       else if (!manual.current && !played && media.matches && !document.hidden) {played=true;play(true);}
-    },{threshold:[.48,.52]});
-    observer.observe(panel.current!);
+    },{threshold:.5});
+    observer?.observe(panel.current!);
     media.addEventListener("change",stop);
     window.addEventListener("hashchange",stop);
+    window.addEventListener("portfolio:pause", stop);
     document.addEventListener("visibilitychange",stop);
     function close(e:KeyboardEvent){if(e.key==="Escape")expand(false);}
     window.addEventListener("keydown",close);
     return ()=> {
-      cancelAnimationFrame(init); observer.disconnect(); media.removeEventListener("change",stop);
+      cancelAnimationFrame(init); observer?.disconnect(); media.removeEventListener("change",stop);
       window.removeEventListener("hashchange",stop);
+      window.removeEventListener("portfolio:pause", stop);
       document.removeEventListener("visibilitychange",stop);
       window.removeEventListener("keydown",close);
     };
@@ -99,7 +104,10 @@ export function ProductDemo({locale,slug}:{locale:AppLocale;slug:Slug}) {
             <h2>{heading}</h2>
             {slug==="heard-sheep" && start===5 && <p>{t("埋点变更先记下来，今天不改。","Keep a note of tracking changes for another day.")}</p>}
             {slug==="proddoc-ai" && <p>{start===2?t("智能客户工作台","Client workspace"):t("一、产品概览　 / 　二、核心模块","01 Overview  /  02 Key modules")}</p>}
-            {slug==="ai-decision-copilot" && <p>{result?t("风险 · 录音环境影响转写质量。","Risk · Noise can affect the transcript."):t("目标 · 减少首次记录的操作","Goal · Fewer steps for a first entry")}</p>}
+            {slug==="ai-decision-copilot" && <p>{result
+              ? t("假设首次记录多发生在当面沟通中。嘈杂的环境可能影响转写质量。","This assumes most first requests happen in person. Noise can affect transcription.")
+              : start===8 ? t("比较维度 · 适用场景","Criterion · When each option works")
+              : t("目标 · 减少首次记录的操作","Goal · Fewer steps for a first entry")}</p>}
           </div>
           {slug==="heard-sheep" ? <ol>
             {example[locale].slice(1).map((task,i)=><li key={task}><span>{result||start===5?"✓":"0"+(i+1)}</span>{task}</li>)}
@@ -108,10 +116,12 @@ export function ProductDemo({locale,slug}:{locale:AppLocale;slug:Slug}) {
             <li><span>01</span>{t("客户档案","Client records")}</li>
             <li><span>02</span><strong>{updated?t("工单流转","Ticket routing"):t("任务协作","Task sharing")}</strong></li>
             <li><span>03</span>{t("数据看板","Dashboard")}</li>
-          </ol> : <ol>
-            <li><span>A</span>{t("语音输入","Voice input")}{result?t(" · 口头交代多，可直接录入"," · Capture verbal requests directly"):""}</li>
-            <li><span>B</span>{t("图片识别","Image recognition")}{result?t(" · 适合已有截图的任务"," · Best for existing screenshots"):""}</li>
-            {start===6 && <li><span>✓</span>{t("确认这两个方向","Confirm these options")}</li>}
+          </ol> : start===6 ? <div className="open-question">
+            <p>{t("备选方案 · 留空","Options · Left blank")}</p>
+            <p>{caption}</p>
+          </div> : <ol>
+            <li><span>A</span>{t("语音输入","Voice input")}{result||start===8?t(" · 口头交代多，可直接录入"," · Capture verbal requests directly"):""}</li>
+            <li><span>B</span>{t("图片识别","Image recognition")}{result||start===8?t(" · 适合已有截图的任务"," · Best for existing screenshots"):""}</li>
           </ol>}
         </div>
         <div className="subtitle">{captions && caption}</div>
@@ -133,7 +143,7 @@ export function ProductDemo({locale,slug}:{locale:AppLocale;slug:Slug}) {
       <details><summary>{t("演示文字稿","Transcript")}</summary>
         {frames.map(([at,name,text,note])=><p key={at}>{at}s · {name}　{text}　{note}</p>)}
       </details>
-      <a className="under" href="#try">{t("跳到试用 ↓","Skip to trial ↓")}</a>
+      <PortfolioLink className="under" href="#try">{t("试试示例 ↓","Try the example ↓")}</PortfolioLink>
     </div>
   </section>;
 }

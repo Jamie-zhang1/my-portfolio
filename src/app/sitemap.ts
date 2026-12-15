@@ -3,6 +3,8 @@ import { siteConfig } from "@/data/site-config";
 
 const paths = [
   { pathname: "", priority: 1 },
+  { pathname: "/resume", priority: 0.7 },
+  { pathname: "/products", priority: 0.9 },
   { pathname: "/projects/heard-sheep", priority: 0.9 },
   { pathname: "/projects/proddoc-ai", priority: 0.8 },
   { pathname: "/projects/ai-decision-copilot", priority: 0.8 },

@@ -6,21 +6,21 @@
 
 | 内容 | 文件 | 说明 |
 | --- | --- | --- |
-| 站点名称、域名、邮箱、GitHub、简历、Heard Sheep 地址 | `src/data/site-config.ts` | 全站公共配置 |
+| 站点名称、域名、邮箱和 GitHub | `src/data/site-config.ts` | 全站公共配置 |
 | 个人定位、简介、技能 | `src/data/profile.ts` | 首页个人信息 |
 | 导航与页脚 | `src/data/navigation.ts` | 外部链接需标明 `external` |
 | 项目基础信息、截图、功能、技术栈 | `src/data/projects.ts` | 两种语言共享的事实数据 |
 | 双语案例叙事 | `src/data/case-studies-localized.ts` | 中文与英文必须同时维护 |
 | 首页和界面短文案 | `messages/zh.json`、`messages/en.json` | key 必须保持一致 |
 | sitemap | `src/app/sitemap.ts` | 新增或删除公开案例时同步修改 |
-| 公开图片、截图、简历 | `public/` | 使用稳定、可读的文件名 |
+| 公开图片和截图 | `public/` | 使用稳定、可读的文件名 |
 
 `src/data/projects.ts` 的数组位置不是首页最终顺序。`getLocalizedCaseStudies()` 会根据项目 `createdAt` 倒序排列；调整展示顺序时应修改日期或明确调整排序逻辑，不能只移动数组对象。
 
 ## 2. 修改个人信息
 
 1. 在 `src/data/profile.ts` 修改角色、简介、技能或技术栈。
-2. 在 `src/data/site-config.ts` 核对 SEO title、description、keywords、邮箱和简历路径。
+2. 在 `src/data/site-config.ts` 核对 SEO title、description、keywords、邮箱和 GitHub 地址。
 3. 如果导航标签或锚点变化，同步修改 `src/data/navigation.ts`、中英文 messages 和验收脚本。
 4. 中文定位发生实质变化时，检查英文首页是否仍表达同一边界。
 
@@ -67,13 +67,13 @@
 - `messages/` 双语文案
 - `public/` 专用公开素材
 - `src/app/sitemap.ts`
-- `next.config.ts` 兼容跳转
+- `next.config.mjs` 兼容跳转
 - `scripts/verify-redesign.mjs` 的路由和文案断言
 - README 与本指南
 
 已经移除的 Notes 子系统不应重新出现在导航、sitemap 或项目描述中。若需要恢复，应作为新的产品决策单独评审，而不是从历史发布快照复制旧代码。
 
-## 6. 替换截图与简历
+## 6. 更新截图与个人经历
 
 截图要求：
 
@@ -82,11 +82,11 @@
 - 桌面与移动端都检查裁切、重叠、空白图片、文字可读性和深色模式。
 - 使用稳定文件名；若文件名包含日期，应同步更新所有引用。
 
-替换简历时覆盖 `public/resume-jamie-zhang.pdf`，并检查首页下载入口和线上 URL 都能打开。
+个人经历在独立的简历页展示，首页「关于我」提供入口。更新 `src/data/portfolio.ts` 里的中英文经历后，检查两种语言的简历页和返回链接。首页与简历共用 `src/data/site-config.ts` 中的公开邮箱。
 
 ## 7. 修改公开链接
 
-- GitHub、邮箱、站点域名和简历：`src/data/site-config.ts`
+- GitHub、邮箱和站点域名：`src/data/site-config.ts`
 - 导航：`src/data/navigation.ts`
 - Heard Sheep 线上入口：生产默认 `/sheep`；临时覆盖使用 `NEXT_PUBLIC_HEARD_SHEEP_URL`
 

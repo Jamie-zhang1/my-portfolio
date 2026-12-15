@@ -7,15 +7,15 @@
     "projects": {
       "heard-sheep": {
         "title": "Heard Sheep — Case Study",
-        "description": "A small tool that turns voice notes into task cards."
+        "description": "Turn recordings, messages and screenshots into a task list you can review."
       },
       "proddoc-ai": {
         "title": "ProdDoc AI — Case Study",
-        "description": "A documentation experiment for turning project ideas into structured drafts."
+        "description": "Turn your notes and screenshots into a manual you can edit and export to Word."
       },
       "ai-decision-copilot": {
         "title": "AI Decision Copilot — Case Study",
-        "description": "A web experiment around decision support and comparison."
+        "description": "List your options and what matters most to you. Compare the trade-offs or start with a goal."
       }
     }
   },
@@ -61,12 +61,10 @@
     "about": "About Jamie",
     "aboutDetail": "Logic background and learning practice",
     "contact": "Contact",
-    "contactDetail": "Email, GitHub, and resume",
+    "contactDetail": "Email and GitHub",
     "themeDetail": "Change Light, Dark, or System appearance",
     "email": "Email Jamie",
     "github": "GitHub",
-    "resume": "Download resume",
-    "resumeDetail": "One-page PDF",
     "switchEnglish": "Switch to English",
     "switchChinese": "Switch to Chinese",
     "languageDetail": "Keep the current page path",

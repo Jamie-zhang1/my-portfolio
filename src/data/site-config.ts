@@ -10,7 +10,6 @@ export const siteConfig = {
   email: publicEmail,
   gmailComposeUrl: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(publicEmail)}`,
   github: "https://github.com/Jamie-zhang1",
-  resume: "/resume",
   keywords: ["AI 产品", "Agent 工作流", "Vibe Coding", "Next.js", "TypeScript"] as string[],
 
   heardSheepLiveUrl: process.env.NEXT_PUBLIC_HEARD_SHEEP_URL ?? "/sheep",

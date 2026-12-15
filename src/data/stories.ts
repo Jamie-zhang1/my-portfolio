@@ -11,15 +11,15 @@ const docs="https://github.com/Jamie-zhang1/proddoc-ai";
 export const stories:Record<Slug,{zh:Story;en:Story;tools:string;links:string[][]}>={
   "heard-sheep":{
     zh:{
-      title:"一句“今天不改”，该不该进清单？",
-      intro:"最开始做「听到了咩」时，我想解决一个很具体的问题。别人当面交代了几件事，我能不能先录下来，回头再逐条确认？后来我发现，手头往往已经有聊天记录、会议音频，或者几张连在一起的截图。让人对着手机再念一遍，多了一道工序。",
-      decision:"四种输入，最后都要核对一次",
-      reason:"我保留了现场录音，也加了粘贴文字、上传音频和截图识别。录音需要转写，截图需要提取文字，粘贴的消息可以直接看。它们最后都回到一段能修改的原文。用户核对原文之后，才开始拆分任务。",
-      comparison:[["口述中的第三句","埋点变更先记下来，今天不改。"],["核对后的清单","周三前发新版需求说明。更新演示截图。"]],
-      caption:"同一段口述的核对样例。保留前两件事，第三件暂缓。",
-      test:"把候选项和已确认的任务分开",
-      method:"“埋点变更”看上去像一件任务，后半句却改变了它的时间。为此我把识别结果放在候选区，允许修改和取消勾选。试着给第一条加上“给项目组”，取消第二条再确认，清单里就只该留下改过的第一条。",
-      next:"图片入口从单张扩展到多张后，可以在提交前预览和删除。下一步我想用两张有重叠消息的长截图，检查同一件事会不会重复出现，以及跨图的“今天不改”能否跟上前一句。"
+      title:"“今天不改”，还要记进清单吗？",
+      intro:"有时候，散会前的最后半分钟比整场会都忙。刚记下“周三前发新版需求说明”，又听到一句“演示截图也更新一下”。等我打开备忘录，已经记不清周三是不是两件事的截止时间了。",
+      decision:"手头有什么，就从什么开始",
+      reason:"起初我给「听到了咩」做了一个录音键。后来发现，很多事其实已经写在群聊里了。于是我又加了粘贴文字、上传音频和识别截图。现在，哪句话没听清、哪个时间写错了，都可以先回到原话里改。",
+      comparison:[["会议里还提到","埋点变更先记下来，今天不改。"],["今天要跟进的事","周三前发新版需求说明。更新演示截图。"]],
+      caption:"三件事都提到了，眼下要做的只有两件。",
+      test:"最后留哪几条，还是自己说了算",
+      method:"“埋点变更”听着像一条任务，可后面还有一句“今天不改”。所以我把最后一步留给了你。截止时间可以改，暂时不做的事可以去掉，确认后再放进清单。",
+      next:"还有一种情况我很在意。聊天截图经常首尾重叠，有时“今天不改”恰好落在下一张。把两张图连起来读，才能弄清前一句到底要不要做。"
     },
     en:{
       title:"Does “not today” belong on the list?",
@@ -32,20 +32,20 @@ export const stories:Record<Slug,{zh:Story;en:Story;tools:string;links:string[][
       method:"The first half of the sentence sounds actionable. The second changes its timing. Try adding “to the team” to the first item, unchecking the second, then confirming. Only the edited task should remain.",
       next:"Multi-image upload now lets me preview and remove images. My next test is a pair of overlapping screenshots. I want to check for duplicate tasks and for qualifiers split across images."
     },
-    tools:"Next.js · TypeScript · MiMo",
+    tools:"Next.js · TypeScript · Web Audio",
     links:[[sheep,"项目源码","Source"],[sheep+"/commit/ea3cb420c114f5d0274f122f15e58e8657e9cf50","多图支持","Multiple images"],[sheep+"/commit/b7bded7fbb397f4286c49a65c5d26178e92ff04f","任务确认","Task review"]]
   },
   "proddoc-ai":{
     zh:{
-      title:"改过的模块名，交付时还在吗？",
-      intro:"写产品说明书，我常常先花时间找资料。功能清单在一处，截图在另一处，上一版手册里还有几段能沿用。材料找齐之后，我得决定给谁看、先讲什么。给客服团队的操作手册和给产品团队的功能概览，章节顺序就很不同。",
-      decision:"先确定读者，再安排章节",
-      reason:"我把产品名称、类型、目标用户、模块和文档用途拆开填写。名称和读者决定开头怎么写，模块决定正文要讲哪几件事，文档用途则决定用哪一套模板。这样，改一个模块时，我可以直接回到对应字段。",
-      comparison:[["原稿 · 第二章","客户档案　/　任务协作　/　数据看板"],["修订稿 · 第二章","客户档案　/　工单流转　/　数据看板"]],
-      caption:"智能客户工作台 · 同一模板重建前后的模块顺序。",
-      test:"草稿之后还有几步",
-      method:"在上面的模板里把“任务协作”改成“工单流转”。原预览保留到再次生成，读者可以对照修改前后的第二章。复制章节后，再检查一次新名称是否写进了正文。",
-      next:"完整工作台还要支持修改草稿、找回历史版本和导出 Word。我把截图和长文档的本地保存迁到了 IndexedDB。下一次验证会用同一份带图文档，依次刷新、重开和导出，逐一核对模块名称和图片顺序。"
+      title:"写说明书，最费时间的是哪一步？",
+      intro:"对我来说，常常是找资料。功能清单在表格里，几张截图散在聊天记录里，上一版手册还有几段能用。等东西找齐了，面前的文档往往还是空白的。",
+      decision:"先想想，谁会打开这份手册",
+      reason:"新来的客服同事接到第一张工单，最想知道的可能是“这张单该转给谁”。如果目录里只写着“任务协作”，他很难一眼找到答案。换成“工单流转”，下一步就好找多了。",
+      comparison:[["一开始的目录","客户档案　/　任务协作　/　数据看板"],["改给客服团队看","客户档案　/　工单流转　/　数据看板"]],
+      caption:"同一份手册，第二节换成了读者平时会用的说法。",
+      test:"改了目录，正文也要跟得上",
+      method:"我把模块名和章节放在一起对照。上面的例子里，改掉“任务协作”再生成一次，就能看到第二章跟着变了，其他两节还在原来的位置。",
+      next:"交付前，我习惯再打开一次导出的 Word 文档。照着步骤走一遍，看看按钮名称对不对，截图能不能帮人找到下一步。"
     },
     en:{
       title:"Did the new module name make it into the manual?",
@@ -56,34 +56,34 @@ export const stories:Record<Slug,{zh:Story;en:Story;tools:string;links:string[][
       caption:"Client workspace · One module renamed in the same template.",
       test:"A draft still needs a handoff",
       method:"Change “Task sharing” to “Ticket routing”. The previous draft stays visible until you generate again. Compare chapter two, then copy it and check the new name.",
-      next:"The full editor supports revision, history and Word export. I moved screenshots and long documents to IndexedDB. Next I want to reopen the same illustrated draft after a refresh and compare its names and image order with the export."
+      next:"Before handing over the Word file, I like to follow the instructions myself. Do the button names match the screen? Is each screenshot where a reader needs it?"
     },
     tools:"Next.js · TypeScript · IndexedDB",
     links:[[docs,"项目源码","Source"],[docs+"/commit/5de97824a12a641aca302bbd80d6bfc78904556a","预览与导出","Preview and export"],[docs+"/commit/881c826b53dda33720a302c7d129a8db5b1210dd","文档存储","Storage"]]
   },
   "ai-decision-copilot":{
     zh:{
-      title:"还没有选项时，第一步填什么？",
-      intro:"我做决策助手时发现，“帮我选一下”可能指两件事。有时我已经在语音输入和图片识别之间犹豫，有时我只知道，想让第一次记录任务的人更省事。后一种情况下，要我先填方案 A 和方案 B，我很难往下走。",
-      decision:"把列选项和比较选项分开",
-      reason:"我给原型设计了两个起点。手里已经有选项，就保留原话，确认目标后直接比较。只有目标，就先把可能的方向列出来，让人补充或删减，确认后再进入相同的比较步骤。",
-      comparison:[["已有选项","下一版先做语音输入，还是图片识别？"],["只有目标","怎样让第一次记录任务的人更省事？"]],
-      caption:"原型输入示例 · 第二条路径需要先确认候选方向。",
-      test:"比较时，两个方案要回答同一个问题",
-      method:"我把目标、选项和比较维度分开保存。把“使用频率”放到同一行，就能看到语音适合当面交代，图片适合已有截图。换到“实现风险”，要检查的就成了噪声和跨图重复消息。",
-      next:"这里可以切换两个预设案例。下一步我想在完整原型里固定候选项，只把目标从“首次使用更省事”换成“降低实现风险”，看看推荐理由能否解释这次变化。"
+      title:"有时我知道想做什么，却不知道能怎么选",
+      intro:"做「听到了咩」时，我一直在想，怎么让人第一次记待办就觉得省事？后来，这个问题才慢慢变成了“先做语音输入，还是先做图片识别？”",
+      decision:"一个问题，也可以是起点",
+      reason:"如果一上来就得填方案 A 和方案 B，我大概会卡在第一步。所以我把选项留成了选填。已经有了几个主意，就摆在一起比一比。只有一个目标，也可以先从这个目标出发，看看有哪些路可走。",
+      comparison:[["有两个主意","先做语音输入，还是图片识别？"],["只有一个目标","怎样让第一次记待办更省事？"]],
+      caption:"一个是我最后问的问题，一个是我最初的念头。",
+      test:"你最在意的事，会改变答案",
+      method:"如果任务多半是当面交代的，按一下录音键最方便。如果平时都在工作群里沟通，发张截图就能省去复制粘贴。两种做法都有用，得先弄清楚自己更常遇到哪一种。",
+      next:"所以我希望助手把理由也说清楚。看到“先做语音输入”时，我还想知道，换到嘈杂的会议室里，这个建议还合适吗？"
     },
     en:{
       title:"What if I don’t have two options yet?",
       intro:"Sometimes I’m deciding between voice input and image recognition. Other times I only know that I want to make the first task easier to record. Asking for A and B immediately makes that second question much harder to ask.",
-      decision:"Separate shortlisting from comparison",
-      reason:"I designed two starting points. Keep existing options and confirm the goal, or suggest directions from a goal and let people add or remove them. Both paths lead to the same comparison.",
-      comparison:[["With options","Should voice or image recognition come first?"],["With a goal","How can we make the first task easier to capture?"]],
-      caption:"Prototype prompts · The second path needs a shortlist first.",
+      decision:"Why I made the options optional",
+      reason:"Only the question is required. Add two or more options to compare them, or start with a goal and get suggestions with an analysis.",
+      comparison:[["With options","How can we make the first task easier to capture?\nA　Voice input\nB　Image recognition"],["With a goal", "How can we make the first task easier to capture?\nOptions left blank"]],
+      caption:"One question, two starting points. The first includes two options. The second gives only the goal.",
       test:"Ask both options the same question",
-      method:"I separated the goal, options and criteria. Reading across the frequency row shows where each input is useful. Switching to risk brings up background noise and duplicate text across screenshots.",
-      next:"This page offers two preset examples. Next I want to keep both options fixed in the prototype and change only the goal from ease of first use to lower implementation risk. The recommendation should explain what changed."
+      method:"A quick recording works well for a request made in person. For a team that lives in group chats, a screenshot saves a round of copying and pasting. Which situation comes up more often?",
+      next:"If the answer is “start with voice”, I want to know what that assumes. Would the same advice hold in a noisy meeting room?"
     },
-    tools:"React · TypeScript",links:[]
+    tools:"JavaScript · Node.js · Express",links:[]
   }
 };

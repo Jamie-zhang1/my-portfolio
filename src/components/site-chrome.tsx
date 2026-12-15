@@ -1,4 +1,6 @@
 "use client";
+import { PortfolioLink, preview } from "@/components/portfolio-navigation";
+
 
 import { useEffect, useRef } from "react";
 import type { AppLocale } from "@/i18n/routing";
@@ -10,15 +12,20 @@ export function Language({ locale, path = "" }: { locale: AppLocale; path?: stri
     {(["zh", "en"] as const).map(code => {
       const label = code === "en" ? "EN" : "中";
       return code === locale ? <span aria-current="page" key={code}>{label}</span> :
-        <a key={code} href={"/" + next + path} hrefLang={next} onClick={event => {
+        <PortfolioLink key={code} href={"/" + next + path} hrefLang={next} onClick={event => {
           if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           const link = event.currentTarget;
           const hash = document.querySelector("[data-page=home]")?.getAttribute("data-active");
           const section = ["process","try","demo"].find(id => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) < innerHeight*.35);
           const target = hash || (scrollY > 60 ? section : undefined);
-          link.href = "/" + next + path + location.search + (target ? "#" + target : location.hash);
+          const destination = new URL("/" + next + path, location.origin);
+          destination.search = location.search;
+          const time = document.querySelector<HTMLInputElement>(".controls input[type=range]")?.value;
+          if (time) destination.searchParams.set("t", time);
+          destination.hash = target && target !== "top" ? target : (hash ? "" : location.hash);
+          link.href = destination.href;
           window.dispatchEvent(new Event("portfolio:language"));
-        }}>{label}</a>;
+        }}>{label}</PortfolioLink>;
     }).reduce((prev, item) => <>{prev}<i aria-hidden="true">/</i>{item}</>)}
   </nav>;
 }
@@ -47,11 +54,11 @@ export function Menu({ locale }: { locale: AppLocale }) {
       onClick={e => {if (e.target === dialog.current) close();}}
       onCancel={e => { e.preventDefault(); close(); }}>
       <div>
-        <nav onClick={e => { if ((e.target as Element).closest("a")) close(); }}>
-          <a href="#work">{zh ? "作品" : "Work"}</a>
-          {works.map((w, i) => <a className="jump" href={"#" + w.slug} key={w.slug}><small>0{i+1}</small>{w[locale]}</a>)}
-          <a href="#about">{zh ? "关于我" : "About me"}</a>
-          <a className="jump" href="#top">{zh ? "回到顶部 ↑" : "Back to top ↑"}</a>
+        <nav onClick={e => { if ((e.target as Element).closest("a, [data-route]")) close(); }}>
+          <PortfolioLink href="#work">{zh ? "作品" : "Work"}</PortfolioLink>
+          {works.map((w, i) => <PortfolioLink className="jump" href={"/"+locale+"/projects/"+w.slug} key={w.slug}><small>0{i+1}</small>{w[locale]}</PortfolioLink>)}
+          <PortfolioLink href="#about">{zh ? "关于我" : "About me"}</PortfolioLink>
+          <PortfolioLink className="jump" href="#top">{zh ? "回到顶部 ↑" : "Back to top ↑"}</PortfolioLink>
         </nav>
         <footer><Language locale={locale}/><button aria-label={zh ? "关闭菜单" : "Close menu"} onClick={close}>×</button></footer>
       </div>
@@ -63,8 +70,9 @@ export function LegacyHash({locale}: {locale: AppLocale}) {
   useEffect(() => {
     const steps: Record<string, number> = { capture: 2, analysis: 5, review: 6, tasks: 9, input: 2, draft: 6, choose: 2, result: 12 };
     function resolve() {
+      if (preview) return;
       const hash = location.hash.slice(1);
-      const work = works.find(w => hash.startsWith("showcase-" + w.slug));
+      const work = works.find(w => hash === "showcase-" + w.slug || hash.startsWith("showcase-" + w.slug + "-"));
       if (!work) return;
       const step = hash.slice(work.slug.length + 10);
       const params = new URLSearchParams(location.search);

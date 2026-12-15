@@ -1,95 +1,86 @@
 "use client";
 
-import { Children, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import type { AppLocale } from "@/i18n/routing";
 
-type ProjectRailProps = {
-  children: ReactNode;
-  label: string;
+type RailControlsProps = {
+  trackId: string;
+  locale: AppLocale;
+  kind: "project" | "scenario";
 };
 
-export function ProjectRail({ children, label }: ProjectRailProps) {
-  const railRef = useRef<HTMLDivElement>(null);
-  const autoCenterLockRef = useRef(false);
-  const unlockTimerRef = useRef<number | null>(null);
-  const [active, setActive] = useState(0);
-  const total = Children.count(children);
+const labels = {
+  project: { zh: ["上一个作品", "下一个作品"], en: ["Previous project", "Next project"] },
+  scenario: { zh: ["上一个场景", "下一个场景"], en: ["Previous scenario", "Next scenario"] },
+};
 
-  const centerCard = (card: HTMLElement, index: number) => {
-    const rail = railRef.current;
-    if (!rail) return;
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const target = card.offsetLeft + card.offsetWidth / 2 - rail.clientWidth / 2;
-    autoCenterLockRef.current = true;
-    if (unlockTimerRef.current !== null) window.clearTimeout(unlockTimerRef.current);
-    rail.scrollTo({
-      left: Math.max(0, Math.min(target, rail.scrollWidth - rail.clientWidth)),
-      behavior: prefersReducedMotion ? "auto" : "smooth",
+function scrollOneCard(track: HTMLElement, direction: -1 | 1, current: number) {
+  const end = track.scrollWidth - track.clientWidth;
+  const first = track.firstElementChild;
+  if (!first) return current;
+  const start = first.getBoundingClientRect().left;
+  const stops = Array.from(track.children, (card) => Math.min(end, card.getBoundingClientRect().left - start));
+  const destination = direction === 1
+    ? stops.find((stop) => stop > current + 2) ?? end
+    : stops.reverse().find((stop) => stop < current - 2) ?? 0;
+  track.scrollTo({
+    left: destination,
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+  });
+  return destination;
+}
+
+export function RailControls({ trackId, locale, kind }: RailControlsProps) {
+  const rail = useRef<HTMLElement | null>(null);
+  const requested = useRef<number | null>(null);
+  const [edges, setEdges] = useState({ start: true, end: false });
+  const [previous, next] = labels[kind][locale];
+
+  const sync = useCallback((track: HTMLElement) => {
+    const left = track.scrollLeft;
+    const end = track.scrollWidth - track.clientWidth;
+    if (requested.current !== null && Math.abs(left - requested.current) <= 2) requested.current = null;
+    setEdges((prior) => {
+      const current = { start: left <= 2, end: left >= end - 2 };
+      return prior.start === current.start && prior.end === current.end ? prior : current;
     });
-    unlockTimerRef.current = window.setTimeout(() => { autoCenterLockRef.current = false; }, prefersReducedMotion ? 0 : 760);
-    setActive(index);
-  };
-
-  useEffect(() => {
-    const rail = railRef.current;
-    if (!rail) return;
-
-    const cards = () => Array.from(rail.querySelectorAll<HTMLElement>(".ref-project-card"));
-    const update = () => {
-      const railCenter = rail.getBoundingClientRect().left + rail.clientWidth / 2;
-      const next = cards().reduce((best, card, index) => {
-        const rect = card.getBoundingClientRect();
-        const distance = Math.abs(rect.left + rect.width / 2 - railCenter);
-        return distance < best.distance ? { index, distance } : best;
-      }, { index: 0, distance: Number.POSITIVE_INFINITY }).index;
-      setActive(next);
-    };
-    const autoCenter = (event: Event) => {
-      if (autoCenterLockRef.current) return;
-      if (!window.matchMedia("(min-width: 901px) and (hover: hover) and (pointer: fine)").matches) return;
-      const target = event.target instanceof Element ? event.target.closest<HTMLElement>(".ref-project-card") : null;
-      if (!target || !rail.contains(target)) return;
-      const index = cards().indexOf(target);
-      if (index >= 0) centerCard(target, index);
-    };
-    const handleMouseOver = (event: MouseEvent) => {
-      const target = event.target instanceof Element ? event.target.closest<HTMLElement>(".ref-project-card") : null;
-      if (target && event.relatedTarget instanceof Node && target.contains(event.relatedTarget)) return;
-      autoCenter(event);
-    };
-
-    rail.addEventListener("scroll", update, { passive: true });
-    rail.addEventListener("mouseover", handleMouseOver);
-    rail.addEventListener("focusin", autoCenter);
-    update();
-    return () => {
-      rail.removeEventListener("scroll", update);
-      rail.removeEventListener("mouseover", handleMouseOver);
-      rail.removeEventListener("focusin", autoCenter);
-      if (unlockTimerRef.current !== null) window.clearTimeout(unlockTimerRef.current);
-    };
   }, []);
 
-  const move = (direction: -1 | 1) => {
-    const rail = railRef.current;
-    if (!rail) return;
-    const cards = Array.from(rail.querySelectorAll<HTMLElement>(".ref-project-card"));
-    const next = Math.max(0, Math.min(cards.length - 1, active + direction));
-    const card = cards[next];
-    if (card) centerCard(card, next);
-  };
+  const move = useCallback((direction: -1 | 1) => {
+    const track = rail.current;
+    if (!track) return;
+    requested.current = scrollOneCard(track, direction, requested.current ?? track.scrollLeft);
+    sync(track);
+  }, [sync]);
+
+  useLayoutEffect(() => {
+    const track = document.getElementById(trackId);
+    if (!track) return;
+    rail.current = track;
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    function interrupt() { requested.current = null; }
+
+    const resize = new ResizeObserver(() => { interrupt(); sync(track); });
+    resize.observe(track);
+    track.addEventListener("scroll", () => sync(track), { signal, passive: true });
+    for (const event of ["scrollend", "pointerdown", "wheel"]) {
+      track.addEventListener(event, interrupt, { signal, passive: true });
+    }
+    track.addEventListener("keydown", (event) => {
+      if (event.target !== track || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+      event.preventDefault();
+      move(event.key === "ArrowLeft" ? -1 : 1);
+    }, { signal });
+    return () => { controller.abort(); resize.disconnect(); rail.current = null; requested.current = null; };
+  }, [trackId, move, sync]);
 
   return (
-    <div className="ref-project-rail-shell" id="project-list">
-      <div className="ref-project-grid" ref={railRef}>{children}</div>
-      <div className="ref-project-rail-controls" aria-label={label}>
-        <p><strong>{String(active + 1).padStart(2, "0")}</strong><span>/ {String(total).padStart(2, "0")}</span></p>
-        <div className="ref-project-progress" aria-hidden="true"><i style={{ width: `${((active + 1) / total) * 100}%` }} /></div>
-        <div>
-          <button type="button" onClick={() => move(-1)} disabled={active === 0} aria-label="Previous project"><ArrowLeft size={16} /></button>
-          <button type="button" onClick={() => move(1)} disabled={active === total - 1} aria-label="Next project"><ArrowRight size={16} /></button>
-        </div>
-      </div>
-    </div>
+    <>
+      <button type="button" aria-label={previous} aria-controls={trackId} disabled={edges.start} onClick={() => move(-1)}><ArrowLeft size={20} /></button>
+      <button type="button" aria-label={next} aria-controls={trackId} disabled={edges.end} onClick={() => move(1)}><ArrowRight size={20} /></button>
+    </>
   );
 }

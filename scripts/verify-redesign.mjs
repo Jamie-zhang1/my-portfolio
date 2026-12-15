@@ -42,14 +42,23 @@ try {
     assert.equal(await page.locator(".intro-left").innerText(),"中国政法大学逻辑学");
     assert.equal(await page.locator(".intro-right").innerText(),"个人作品集");
     assert.equal(await page.locator("#work img").count(),0);
-    assert.equal(await page.locator(".scene a").count(),3);
+    assert.equal(await page.locator(".scene .work-link").count(),3);
+    assert.equal(await page.locator(".work-link .work-open").count(),3);
+    assert.equal(await page.locator("#work .product-entry,#contact [href^='mailto:'],#about dl").count(),0);
+    assert.equal(await page.locator("#contact [href$='/resume']").count(),1);
+    for(const slug of projects) {
+      assert.equal(await page.locator("#"+slug+" .work-link").getAttribute("href"),"/zh/projects/"+slug);
+    }
+    assert.equal(await page.locator(".work-link .guide").count(),3);
+    assert.equal(await page.locator(".work-link .teaser").count(),3);
     console.log("Optical layer",await page.locator(".intro").getAttribute("data-gl"));
     for(const [step,n] of [0,35,65,100,0].entries()) {
       await page.evaluate(n=>scrollTo(0,document.getElementById("work").offsetTop*n/100),n);
       await frames(page,4);
       if (n===65) {
         const opacity=await page.locator(".intro").evaluate(el=>el.style.getPropertyValue("--title-opacity"));
-        assert.equal(opacity,"0","portrait heading must clear before the work title appears");
+        const workInk=await page.locator("[data-page=home]").evaluate(el=>parseFloat(el.style.getPropertyValue("--first")));
+        assert(Number(opacity)>0 && Number(opacity)<.5 && workInk>0 && workInk<.5, "expected a short overlap through the film");
       }
       const offset=await page.evaluate(()=>scrollY);
       await screenshot(page,width+"-"+step+"-"+n+"-"+offset);
@@ -64,7 +73,7 @@ try {
       await page.waitForTimeout(1050);
       await at(i);
     }
-    await page.locator("#proddoc-ai h2 a").click();
+    await page.locator("#proddoc-ai .guide").click();
     await page.waitForURL("**/projects/proddoc-ai");
     await page.goBack();
     await page.waitForSelector("[data-mode]");
@@ -76,6 +85,15 @@ try {
     await page.locator('dialog a[href="#about"]').click();
     await page.waitForSelector("#about h2:focus");
     await screenshot(page,"about-"+width);
+    const email=await page.locator("#contact span").innerText();
+    await page.locator('#contact a[href="/zh/resume"]').click();
+    await page.waitForURL("**/zh/resume");
+    assert.equal(await page.locator(".resume dd").count(),4);
+    assert.equal(await page.locator(".resume address a[href^='mailto:']").getAttribute("href"),"mailto:"+email);
+    await overflow(page);
+    await screenshot(page,"resume-"+width);
+    await page.locator('.resume header a[href="/zh#about"]').click();
+    await page.waitForSelector("#about h2:focus");
     await close(page);
   });
   for(const [width,height] of [[390,844],[360,800],[320,640],[844,390],[720,450]]) await test("mobile "+width,async()=>{
@@ -96,7 +114,7 @@ try {
       await page.locator("dialog").waitFor({state:"hidden"});
     }
     await screenshot(page,"mobile-"+width);
-    for(const path of ["/en","/zh#about",...projects.flatMap(s=>["/zh/projects/"+s,"/en/projects/"+s])]){
+    for(const path of ["/en","/zh#about","/zh/resume","/en/resume",...projects.flatMap(s=>["/zh/projects/"+s,"/en/projects/"+s])]){
       await page.goto(path);await frames(page);await overflow(page);
       if(width===390) await screenshot(page,"mobile"+path.replaceAll("/","-"));
     }
@@ -146,18 +164,70 @@ try {
     assert.equal(await page.locator(".controls input").inputValue(),"6");
     await close(page);
   });
-  if (process.env.GITHUB_ACTIONS) await test("offline HTML",async()=>{
+  await test("single-document preview, no host history or storage",async()=>{
     const context=await browser.newContext({offline:true,reducedMotion:"reduce"});
+    await context.addInitScript(()=>{
+      for (const name of ["sessionStorage","localStorage"]) {
+        Object.defineProperty(window,name,{get(){throw new Error("Storage unavailable");}});
+      }
+      for (const key of ["replaceState","pushState"]) {
+        history[key]=()=>{throw new Error("History unavailable");};
+      }
+      Object.defineProperty(navigator,"clipboard",{value:undefined});
+    });
     const page=await context.newPage();
     page.setDefaultTimeout(6000);
     page.on("pageerror",err=>errors.push(err.message));
-    await page.goto(pathToFileURL(resolve("output/portfolio-preview.html")).href);
+    const initial=pathToFileURL(resolve("output/portfolio-preview.html")).href+"?source=review";
+    let navigations=0;
+    page.on("framenavigated",()=>navigations++);
+    await page.goto(initial);
     await page.locator("[data-mode]").waitFor();
     await page.locator(".portrait img").evaluate(el=>el.decode());
-    await page.locator("#heard-sheep h2 a").click();
-    await page.locator("#try").waitFor({state:"attached"});
-    await page.locator(".language a").click();
-    await page.locator("html[lang=en] #try").waitFor({state:"attached"});
+    const back=page.locator(".product header button[data-route]");
+    for (const locale of ["zh","en"]) {
+      if (locale==="en") await page.locator("[data-page=home] > .language button").click();
+      for (const [index,slug] of projects.entries()) {
+        const link=page.locator("#"+slug+" .work-link");
+        const name=await link.locator(".work-name").innerText();
+        if (locale==="zh") await link.locator([".work-name span",".work-open","svg"][index]).click();
+        else await link.press("Enter");
+        await page.locator(".product h1:focus").waitFor();
+        assert.equal((await page.locator("h1").innerText()).trim(),name.trim());
+        const launch=page.locator(".product-title .product-entry");
+        const url=await launch.getAttribute("href");
+        assert.match(url,/^https:\/\//);
+        assert(!url.includes("/projects/") && !url.includes("#try") && !url.includes("/tools/"));
+        assert.equal(await launch.getAttribute("target"),"_blank");
+        assert.doesNotMatch(await launch.innerText(),/本地版|Offline/);
+        await page.locator('.product-title [data-route="#try"]').click();
+        await page.locator("#try h2:focus").waitFor();
+        if (locale==="zh" && index===1) {
+          await page.locator("#field-3").fill("工单流转");
+          await page.locator("#try .primary").click();
+          await page.locator(".result button").click();
+          assert.match(await page.locator(".result [role=status]").innerText(),/手动复制/);
+          await page.locator(".language button").click();
+          await page.locator("html[lang=en] #try").waitFor();
+          await frames(page,3);
+          assert.equal(await page.locator("#field-3").inputValue(),"工单流转");
+          await page.locator(".language button").click();
+          await page.locator("html[lang=zh-CN] #try").waitFor();
+        }
+        await back.click();
+        await page.locator("#"+slug+" .work-link:focus").waitFor();
+        assert.equal(page.url(),initial);
+        assert(await page.locator("#preview-error").isHidden());
+      }
+    }
+    assert.equal(navigations,1);
+    await close(page);
+  });
+  await test("script-free offline reading",async()=>{
+    const context=await browser.newContext({offline:true,javaScriptEnabled:false});
+    const page=await context.newPage();
+    await page.goto(pathToFileURL(resolve("output/portfolio-preview.html")).href);
+    assert.equal(await page.locator("#static-index section").count(),3);
     await close(page);
   });
   await test("accessible fallback",async()=>{

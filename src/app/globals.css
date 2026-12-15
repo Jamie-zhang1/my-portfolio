@@ -1,5 +1,6 @@
 @import "./portfolio.css";
 @import "./detail.css";
+@import "./workspace.css";
 
 :root {
   --paper: #fafafb;
@@ -27,9 +28,9 @@ a {color:inherit; text-decoration:none}
 ::selection {color:white; background:#414149}
 .page-width {width:min(84%,1344px); margin-inline:auto}
 .language {display:flex; align-items:center; font-size:14px; font-weight:500}
-.language a,.language span {display:grid; place-items:center; min-width:44px; min-height:44px}
-.language a,.language i {color:var(--secondary);font-style:normal}
-.language a:hover,.language [aria-current] {color:var(--ink); font-weight:600}
+.language :is(a,[data-route]),.language span {display:grid; place-items:center; min-width:44px; min-height:44px}
+.language :is(a,[data-route]),.language i {color:var(--secondary);font-style:normal}
+.language :is(a,[data-route]):hover,.language [aria-current] {color:var(--ink); font-weight:600}
 .skip {position:fixed; z-index:24; top:10px;left:10px;padding:14px;background:white;transform:translateY(-150%)}
 .skip:focus {transform:none}
 @media(max-width:1023px) {.page-width{width:calc(100% - 80px)}}

@@ -1,3 +1,4 @@
+import { PortfolioLink } from "@/components/portfolio-navigation";
 import Image from "next/image";
 import type { AppLocale } from "@/i18n/routing";
 
@@ -14,8 +15,8 @@ export function PortfolioHero({locale}: {locale: AppLocale}) {
     <p className="intro-left">{zh ? "中国政法大学逻辑学" : "Logic, China University of Political Science and Law"}</p>
     <p className="intro-right">{zh ? "个人作品集" : "Personal portfolio"}</p>
     <p className="intro-note">{zh ? <>中国政法大学逻辑学<wbr/>个人作品集</> : "Logic at CUPL · Personal portfolio"}</p>
-    <a className="skip-intro" href="#work" aria-label={zh ? "跳到作品" : "Skip to work"}>
+    <PortfolioLink className="skip-intro" href="#work" aria-label={zh ? "跳到作品" : "Skip to work"}>
       <span>{zh ? "滚动查看作品" : "Scroll to explore"}</span>↓
-    </a>
+    </PortfolioLink>
   </header>;
 }

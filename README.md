@@ -26,12 +26,12 @@
 | ProdDoc AI | 产品文档整理、编辑与导出实验 | `/[locale]/projects/proddoc-ai` |
 | AI Decision Copilot | 选项、比较标准与风险并列呈现的决策辅助实验 | `/[locale]/projects/ai-decision-copilot` |
 
-其中 ProdDoc AI 与 AI Decision Copilot 提供作品集内的稳定演示页，Heard Sheep 可通过独立工具入口体验。
+首页、菜单和作品目录都先打开对应介绍页。介绍页保留演示、示例与制作过程，使用按钮在新标签页打开独立产品。三个地址统一配置在 `src/data/product-urls.ts`。
 
 ## 主要能力
 
 - `zh` / `en` 双语内容、metadata、canonical、hreflang 与 sitemap
-- 首页作品、独立案例、可暂停的样例演示、交互试用、制作过程和可打印简历
+- 首页作品、独立案例、可暂停的样例演示、交互试用、制作过程、「关于我」和独立简历
 - 支持 WebGL 局部文字折射、GSAP 分段过渡与 Motion 试用反馈，并支持 `prefers-reduced-motion`
 - 桌面端与移动端适配、浅色外观、键盘操作与横向溢出检查
 - Playwright 验收脚本与截图/动效证据脚本
@@ -55,10 +55,12 @@ npm ci
 npm run dev
 ```
 
-访问 <http://localhost:3000>。本地开发时，Heard Sheep 按钮默认通过 `/sheep` 进入正式产品；如需覆盖：
+访问 <http://localhost:3000>。开发时可按需覆盖公开产品地址。
 
 ```powershell
 $env:NEXT_PUBLIC_HEARD_SHEEP_URL="https://example.com/sheep"
+$env:NEXT_PUBLIC_PRODDOC_AI_URL="https://example.com/proddoc"
+$env:NEXT_PUBLIC_DECISION_ASSISTANT_URL="https://example.com/decision-copilot/"
 npm run dev
 ```
 
@@ -66,7 +68,7 @@ npm run dev
 
 ## 上线前本地验收
 
-在 Windows 上双击 `start-preview.cmd`，它会打包当前网页组件并打开 `output/portfolio-preview.html`。也可以运行 `npm run review` 后直接打开该文件。离线版包含中英文首页、产品概览、三个独立详情、交互试用和公开简历。「听到了咩」的正式工具入口仍通过独立线上服务访问。
+在 Windows 上双击 `start-preview.cmd`，它会打包当前网页组件并打开 `output/portfolio-preview.html`。也可以运行 `npm run review` 后直接打开该文件。文件包含中英文首页、作品目录、三个独立介绍页、交互示例、「关于我」和简历。使用按钮直接打开线上产品。从「关于我」点击「查看简历」即可查看教育经历、实习和个人项目。
 
 需要检查实际的 Next.js 服务、重定向或 HTTP 响应时，在构建后运行 `npm run preview`，访问 <http://127.0.0.1:3004/zh>。离线预览文件用于在不依赖端口的情况下验收页面和交互。
 
@@ -122,7 +124,7 @@ docs/                     内容维护与部署手册
 ops/analytics/            私有访问分析页面的生成与服务配置
 ```
 
-首页作品、个人经历和简历共用 `src/data/portfolio.ts`。案例复盘在 `src/data/stories.ts`，分镜和试用在 `src/components/product-demo.tsx` 与 `src/components/product-trial.tsx`。生产部署、健康检查与回滚见 [部署手册](docs/DEPLOYMENT.md)。私有访问分析的统计口径与服务器文件见 [analytics 说明](ops/analytics/README.md)。
+首页作品和简历共用 `src/data/portfolio.ts`。案例复盘在 `src/data/stories.ts`，分镜和试用在 `src/components/product-demo.tsx` 与 `src/components/product-trial.tsx`。生产部署、健康检查与回滚见 [部署手册](docs/DEPLOYMENT.md)。私有访问分析的统计口径与服务器文件见 [analytics 说明](ops/analytics/README.md)。
 
 ## 内容原则
 

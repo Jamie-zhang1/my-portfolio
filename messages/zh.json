@@ -6,16 +6,16 @@
     },
     "projects": {
       "heard-sheep": {
-        "title": "Heard Sheep — 项目案例",
-        "description": "一个把语音想法整理成任务卡片的小工具记录。"
+        "title": "听到了咩 · 语音与截图转待办",
+        "description": "把录音、聊天记录和截图里的事一条条列出来，核对后再加入待办。"
       },
       "proddoc-ai": {
-        "title": "ProdDoc AI — 项目案例",
-        "description": "一个尝试把项目想法整理成文档的工具记录。"
+        "title": "ProdDoc AI · 写产品说明书",
+        "description": "从手头的资料开始写产品说明书，补上截图，编辑后导出 Word。"
       },
       "ai-decision-copilot": {
-        "title": "AI Decision Copilot — 项目案例",
-        "description": "一个围绕决策辅助场景做的网页实验记录。"
+        "title": "AI 决策助手 · 比较选项",
+        "description": "有几个选择，拿不定主意？把选项和你在意的事列出来，我帮你比一比。"
       }
     }
   },
@@ -61,12 +61,10 @@
     "about": "关于 Jamie",
     "aboutDetail": "逻辑学背景和学习实践",
     "contact": "联系我",
-    "contactDetail": "邮箱、GitHub 和简历",
+    "contactDetail": "邮箱和 GitHub",
     "themeDetail": "切换白天、夜间或跟随系统",
     "email": "发送邮件",
     "github": "GitHub",
-    "resume": "下载简历",
-    "resumeDetail": "一页 PDF 简历",
     "switchEnglish": "Switch to English",
     "switchChinese": "切换到中文",
     "languageDetail": "保持当前页面路径",

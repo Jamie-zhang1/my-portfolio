@@ -39,7 +39,7 @@ $env:PORTFOLIO_BASE_URL="http://127.0.0.1:3000"
 npm run test:e2e
 ```
 
-至少人工查看中文首页、英文首页、四个案例页和 390px 移动端深色模式。自动化通过不能替代对真实截图中的裁切、对比度和人像显示检查。
+至少人工查看中文首页、英文首页、三个案例页和 390px 移动端深色模式。自动化通过不能替代对真实截图中的裁切、对比度和人像显示检查。
 
 ## 3. 发布目录
 
@@ -93,18 +93,17 @@ https://heard-sheep.cloud/                         → 307，Location: /zh
 https://heard-sheep.cloud/zh                       → 200
 https://heard-sheep.cloud/en                       → 200
 https://heard-sheep.cloud/zh/projects/heard-sheep → 200
-https://heard-sheep.cloud/zh/projects/researchflow-agent → 200
 https://heard-sheep.cloud/zh/projects/proddoc-ai   → 200
 https://heard-sheep.cloud/zh/projects/ai-decision-copilot → 200
 https://heard-sheep.cloud/sheep                    → 200
 https://heard-sheep.cloud/sitemap.xml              → 200
-https://heard-sheep.cloud/resume-jamie-zhang.pdf   → 200
+https://heard-sheep.cloud/resume-jamie-zhang.pdf   → 307 /zh/resume
 ```
 
 还需确认：
 
 - 中英文页面的 `lang`、canonical 与 hreflang 正确。
-- 首页联系、GitHub、简历、语言切换和四个项目入口可用。
+- 「关于我」保留 GitHub 和邮箱，「查看简历」进入对应语言的简历页，页内展示四条经历和邮箱。逐一检查三款产品的介绍页和使用按钮。
 - 桌面端无异常横向滚动；移动端浅色与深色均无文字或人像对比度问题。
 - 页面没有 Next.js 错误浮层、控制台关键错误或 `????` 编码损坏。
 - `/zh/notes` 等已移除路径保持 404。
@@ -127,7 +126,7 @@ npm run test:e2e
 1. 将 `current` 原子切回发布前记录的 release。
 2. 重启 `my-portfolio.service`。
 3. 检查服务为 `active`。
-4. 重新验证 `/zh`、`/en`、一个案例页、简历和 `/sheep`。
+4. 重新验证 `/zh`、`/en`、一个案例页、旧简历链接的跳转和 `/sheep`。
 5. 保留失败 release 与日志，完成原因定位前不要覆盖它。
 
 回滚作品集通常不需要修改 Nginx。如果故障来自 Nginx，先恢复变更前备份，再执行：
@@ -160,7 +159,7 @@ sudo systemctl reload nginx
 - 本地 lint、类型检查、构建通过。
 - 新 release 可独立启动。
 - `current` 指向预期 release，服务为 `active`。
-- 作品集公开路由、简历、sitemap 与 `/sheep` 全部正常。
+- 作品集公开路由、旧简历链接的跳转、sitemap 与 `/sheep` 全部正常。
 - 桌面和移动端视觉检查完成。
 - 回滚目标仍然存在且路径已记录。
 - 没有提交或输出任何秘密信息。

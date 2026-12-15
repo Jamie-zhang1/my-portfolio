@@ -1,4 +1,6 @@
 "use client";
+import { preview, routeURL, trialStorage } from "@/components/portfolio-navigation";
+
 
 import { useEffect } from "react";
 import { gsap } from "gsap";
@@ -10,7 +12,9 @@ const between = (p:number,a:number,b:number) => clamp((p-a)/(b-a));
 
 export function HomeMotion() {
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
+    // ScrollTrigger reads the host's history on registration. The standalone
+    // preview already has a passive scroll listener and does not need it.
+    if (!preview) gsap.registerPlugin(ScrollTrigger);
     const home = document.getElementById("top")!;
     const intro = home.querySelector<HTMLElement>(".intro")!;
     const title = intro.querySelector("h1")!;
@@ -42,7 +46,7 @@ export function HomeMotion() {
       const y = compact ? h*.485 : h*.52;
       const ty = h*((compact ? .195 : .17)+(desk ? a*.04+b*.12+c*.135+d*.24 : p*.12));
       const r = diameter/2 + (desk ? (a*.025+b*.13+c*.105)*h + d*d*Math.hypot(w,h)*.6 : p*diameter*.18);
-      const ink = desk ? 1-between(p,.535,.61) : 1-between(p,.34,.88);
+      const ink = desk ? 1-between(p, .545, .705) : 1-between(p,.34,.88);
       const copy = String(1-between(p,.015,desk ? .16 : .82));
       intro.style.setProperty("--copy",copy);
       intro.style.setProperty("--title-opacity",String(ink));
@@ -55,9 +59,10 @@ export function HomeMotion() {
       intro.style.opacity = desk && p>=.86 ? "0" : "1";
       if (p<.86 || !desk) lens?.render(desk ? p : p*.51,r,y,ty,ink);
       if (desk) {
-        home.style.setProperty("--first",String(between(p,.61,.89)));
+        home.style.setProperty("--details",String(between(p,.88,.90)));
+        home.style.setProperty("--first",String(between(p, .58, .90)));
         home.style.setProperty("--shift",Math.min(0,scrollY-start)+"px");
-        home.style.setProperty("--arrow",String(between(p,.86,.96)));
+        home.style.setProperty("--arrow",String(between(p, .85, .90)));
         home.style.setProperty("--count",String(between(p,.74,.88)));
         home.style.setProperty("--fade",String(1-between(p,.5,.81)));
       }
@@ -69,6 +74,10 @@ export function HomeMotion() {
       desk = wide.matches && !reduce.matches;
       home.dataset.mode = reduce.matches ? "static" : desk ? "desktop" : "touch";
       w=intro.clientWidth; h=intro.clientHeight;
+      if (desk && scenes.some(scene => (scene.querySelector(".columns")?.getBoundingClientRect().height ?? 0) > h - 220)) {
+        desk = false;
+        home.dataset.mode = "touch";
+      }
       start=position(work);
       travel=Math.max(1,desk ? start : start-h);
       if (reduce.matches) {
@@ -85,13 +94,16 @@ export function HomeMotion() {
       previous=-1;
       paint();
     }
-    function go(node: HTMLElement, animate = false, focus = true) {
+    function go(node: HTMLElement, animate = false, focus = true, offset = 0) {
       stop();
-      const y = position(node);
+      const y = position(node) - offset;
       const target = node===work ? scenes[0] : node;
       const finish = () => {
         window.scrollTo(0,y); paint();
-        if (focus) (target.querySelector<HTMLElement>("h1, h2 a, h2") || target).focus({preventScroll:true});
+        if (focus) {
+          const selector = target === home ? "h1" : target === about ? "h2" : ".work-link";
+          target.querySelector<HTMLElement>(selector)?.focus({preventScroll:true});
+        }
         transition=undefined; residual=Infinity; lastInput=performance.now();
       };
       if (!animate || reduce.matches) return finish();
@@ -105,21 +117,25 @@ export function HomeMotion() {
     function step(index:number, next:number) {
       const from=layers[index], to=layers[next], duration=Math.max(index,next)===1?.68:.64;
       const detail = layers[Math.max(index,next)].querySelectorAll(".trace i");
-      const heading = to.querySelector("h2")!;
-      const extras=to.querySelectorAll(".number,svg");
+      const heading = to.querySelector(".work-name")!;
+      const extras=to.querySelectorAll(".number,svg,.copy,.work-open");
       const dir = Math.sign(next-index);
+      scenes[index].setAttribute("data-leaving","");
+      const outgoingCopy = Array.from(from.querySelectorAll(".copy,.work-open"));
       window.scrollTo(0,position(scenes[next]));
       paint();
       // Both layers share the same visual origin until the outgoing name has left.
       gsap.set(from,{ y:position(scenes[next])-position(scenes[index]), zIndex:3 });
       const finish = () => {
-        gsap.set([from,to,heading,...extras,...detail],{clearProps:"transform,opacity,zIndex,visibility"});
+        scenes[index].removeAttribute("data-leaving");
+        gsap.set([from,to,heading,...outgoingCopy,...extras,...detail],{clearProps:"transform,opacity,zIndex,visibility"});
         transition=undefined; residual=Infinity; lastInput=performance.now();
       };
       transition=gsap.timeline({onComplete:finish,defaults:{ease:"power3.out"}})
+        .to(outgoingCopy,{opacity:0,duration:.12},0)
         .to(from,{y:"-="+24*dir,opacity:0,duration:.25},0)
-        .fromTo(heading,{opacity:0,scale:.92,y:dir*15},{opacity:1,scale:1,y:0,duration:duration-.21},.21)
-        .fromTo(extras,{opacity:0},{opacity:1,duration:.14},duration-.14);
+        .fromTo(heading,{opacity:0,scale:.92,y:dir*15},{opacity:1,scale:1,y:0,duration:duration-.38},.22)
+        .fromTo(extras,{opacity:0,y:6},{opacity:1,y:0,duration:.16},duration-.16);
       detail.forEach((line,i)=>{
         const paper = duration===.68;
         transition!.fromTo(line,{opacity:0,y:(i?1:-1)*(paper?12:80),scaleX:paper?.8:.5},
@@ -156,58 +172,78 @@ export function HomeMotion() {
       if(Math.abs(residual)>=28) {step(index,index+Math.sign(residual));residual=Infinity;}
     }
     size();
-    const trigger=ScrollTrigger.create({trigger:home,start:0,end:()=>position(about)+h,onUpdate:paint,onRefresh:paint});
-    const reporter=new IntersectionObserver(entries=>entries.forEach(entry=>{
-      if(entry.isIntersecting) entry.target.classList.add("seen");
-    }),{threshold:.27});
-    scenes.forEach(s=>reporter.observe(s));
+    const trigger=preview ? null : ScrollTrigger.create({trigger:home,start:0,end:()=>position(about)+h,onUpdate:paint,onRefresh:paint});
+    const reporter=typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(entries=>entries.forEach(entry=>{
+      if(entry.intersectionRatio>=.3) {
+        entry.target.classList.add("seen");
+        reporter?.unobserve(entry.target);
+      }
+    }),{threshold:.3});
+    scenes.forEach(s=>reporter?.observe(s));
     window.addEventListener("scroll",paint,{passive:true,signal});
     window.addEventListener("wheel",wheel,{passive:false,signal});
     window.addEventListener("keydown",e=>{if(e.key==="Escape" || e.key==="Tab")stop();},{signal});
     home.addEventListener("click",e=>{
+      if (preview) return;
       const link=(e.target as Element).closest("a");
       if(!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       if(link.getAttribute("href")?.startsWith("#")) {
         e.preventDefault();
-        if(location.hash!==link.hash) history.pushState(null,"",link.hash);
+        if(routeURL().hash!==link.hash) history.pushState(null,"",link.hash);
         if (link.closest("dialog")) requestAnimationFrame(()=>navigate(link.hash));
         else navigate(link.hash,link.classList.contains("skip-intro"));
-      } else if(link.closest(".scene")) {
+        } else if(link.target !== "_blank" && link.closest(".scene")) {
         history.replaceState({...history.state,portfolioReturn:link.closest(".scene")!.id},"");
       }
     },{signal});
     home.addEventListener("focusin",e=>{
       const scene=(e.target as Element).closest<HTMLElement>(".scene");
-      if(scene && (e.target as Element).matches(":focus-visible") && (scene.getBoundingClientRect().top < -2 || scene.getBoundingClientRect().top > 2)) go(scene,false,false);
+      if(!scene || !(e.target as Element).matches(":focus-visible")) return;
+      const box = (e.target as Element).getBoundingClientRect();
+      if(desk ? Math.abs(scene.getBoundingClientRect().top)>2 : (box.top<0 || box.bottom>h-88)) go(scene,false,false);
     },{signal});
     const refresh = () => {cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>size(true));};
     window.addEventListener("resize",refresh,{signal});
     reduce.addEventListener("change",refresh,{signal});
     wide.addEventListener("change",refresh,{signal});
     document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else paint();},{signal});
-    window.addEventListener("hashchange",()=>navigate(location.hash),{signal});
+    if (preview) window.addEventListener("portfolio:jump", event => {
+      const { hash, animate } = (event as CustomEvent<{hash:string; animate:boolean}>).detail;
+      navigate(hash, animate);
+    }, {signal});
+    else window.addEventListener("hashchange",()=>navigate(routeURL().hash),{signal});
     window.addEventListener("portfolio:language",()=>{
-      try {sessionStorage.setItem("portfolio-progress",JSON.stringify([previous,home.dataset.active]));}catch{}
+      try {trialStorage().setItem("portfolio-progress",JSON.stringify([previous,home.dataset.active]));}catch{}
     },{signal});
     function restore() {
+      if (preview && routeURL().hash) {
+        const hash=routeURL().hash;
+        const source=preview.origin;
+        const node=document.getElementById(hash.slice(1));
+        if (!desk && source && source.slug===node?.id &&
+          source.width===innerWidth && source.height===innerHeight && Math.abs(source.top)<h*.5) {
+          go(node,false,true,source.top);
+        } else navigate(hash);
+        return;
+      }
       let p = -1;
       try {
-        const saved=sessionStorage.getItem("portfolio-progress");
+        const saved=trialStorage().getItem("portfolio-progress");
         if(saved && JSON.parse(saved)[1]==="top") p=JSON.parse(saved)[0];
-        sessionStorage.removeItem("portfolio-progress");
+        trialStorage().removeItem("portfolio-progress");
       }catch{}
-      const back=history.state?.portfolioReturn;
+      const back=preview ? null : history.state?.portfolioReturn;
       if(back) {
         history.replaceState({...history.state,portfolioReturn:null},"");
         navigate("#"+back);
       } else if(p>0 && !reduce.matches) window.scrollTo(0,p*travel);
-      else if(location.hash) navigate(location.hash);
+      else if(routeURL().hash) navigate(routeURL().hash);
       paint();
     }
     window.addEventListener("pageshow",e=>{if(e.persisted) restore();},{signal});
     restore();
-    void document.fonts.ready.then(()=>{if(!signal.aborted){lens?.resize();previous=-1;paint();}});
-    return () => {controller.abort(); reporter.disconnect(); stop();trigger.kill();lens?.dispose();cancelAnimationFrame(frame);};
+    void document.fonts?.ready.then(()=>{if(!signal.aborted){lens?.resize();previous=-1;paint();}});
+    return () => {controller.abort(); reporter?.disconnect(); stop();trigger?.kill();lens?.dispose();cancelAnimationFrame(frame);};
   },[]);
   return null;
 }
