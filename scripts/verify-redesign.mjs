@@ -184,7 +184,6 @@ try {
     await page.goto(initial);
     await page.locator("[data-mode]").waitFor();
     await page.locator(".portrait img").evaluate(el=>el.decode());
-    const back=page.locator(".product header button[data-route]");
     for (const locale of ["zh","en"]) {
       if (locale==="en") await page.locator("[data-page=home] > .language button").click();
       for (const [index,slug] of projects.entries()) {
@@ -214,7 +213,7 @@ try {
           await page.locator(".language button").click();
           await page.locator("html[lang=zh-CN] #try").waitFor();
         }
-        await back.click();
+        await page.locator(`.product header button[data-route="/${locale}#${slug}"]`).click();
         await page.locator("#"+slug+" .work-link:focus").waitFor();
         assert.equal(page.url(),initial);
         assert(await page.locator("#preview-error").isHidden());
